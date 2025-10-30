@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.edu.mapper.UserExtMapper">
+
+    <resultMap type="org.dromara.edu.domain.vo.UserExtVo" id="UserExtResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="college"    column="college"    />
+        <result property="major"    column="major"    />
+        <result property="className"    column="class_name"    />
+        <result property="studentNo"    column="student_no"    />
+        <result property="name"    column="name"    />
+        <result property="jobTitle"    column="job_title"    />
+        <result property="volunteerRequired"    column="volunteer_required"    />
+        <result property="volunteerCompleted"    column="volunteer_completed"    />
+        <result property="scoreMoralBase"    column="score_moral_base"    />
+        <result property="scoreMoralExtra"    column="score_moral_extra"    />
+        <result property="scoreIntellectualBase"    column="score_intellectual_base"    />
+        <result property="scoreIntellectualExtra"    column="score_intellectual_extra"    />
+        <result property="scorePhysicalBase"    column="score_physical_base"    />
+        <result property="scorePhysicalExtra"    column="score_physical_extra"    />
+        <result property="scoreOther"    column="score_other"    />
+        <result property="scoreTotal"    column="score_total"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
+    <sql id="selectUserExtVo">
+        select ue.id, ue.user_id, u.user_name,
+               ue.college, ue.major, ue.class_name, ue.student_no, ue.name, ue.job_title,
+               ue.volunteer_required, ue.volunteer_completed,
+               ue.score_moral_base, ue.score_moral_extra,
+               ue.score_intellectual_base, ue.score_intellectual_extra,
+               ue.score_physical_base, ue.score_physical_extra,
+               ue.score_other, ue.score_total, ue.create_time
+        from tb_user_ext ue
+        left join sys_user u on u.user_id = ue.user_id
+    </sql>
+
+    <!-- 查询用户扩展信息列表 -->
+    <select id="selectUserExtList" resultMap="UserExtResult">
+        <include refid="selectUserExtVo"/>
+        <where>
+            ue.del_flag = '0'
+            ${ew.customSqlSegment}
+        </where>
+    </select>
+
+    <!-- 分页查询用户扩展信息列表 -->
+    <select id="selectUserExtPage" resultMap="UserExtResult">
+        <include refid="selectUserExtVo"/>
+        <where>
+            ue.del_flag = '0'
+            ${ew.customSqlSegment}
+        </where>
+    </select>
+
+    <!-- 根据ID查询用户扩展信息 -->
+    <select id="selectUserExtById" resultMap="UserExtResult">
+        <include refid="selectUserExtVo"/>
+        where ue.id = #{id} and ue.del_flag = '0'
+    </select>
+
+    <!-- 根据用户ID查询用户扩展信息 -->
+    <select id="selectUserExtByUserId" resultMap="UserExtResult">
+        <include refid="selectUserExtVo"/>
+        where ue.user_id = #{userId} and ue.del_flag = '0'
+    </select>
+
+</mapper>

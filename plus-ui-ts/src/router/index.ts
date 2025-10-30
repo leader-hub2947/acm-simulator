@@ -88,6 +88,98 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: '个人中心', icon: 'user' }
       }
     ]
+  },
+  {
+    path: '/oj',
+    component: Layout,
+    hidden: true,
+    redirect: 'noredirect',
+    children: [
+      {
+        path: 'practice/:id',
+        component: () => import('@/views/oj/practice/index.vue'),
+        name: 'Practice',
+        meta: { title: '在线练习', icon: 'edit-square' }
+      }
+    ]
+  },
+  {
+    path: '/exam/create',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/exam/create.vue'),
+        name: 'ExamCreate',
+        meta: { title: '新增考试', activeMenu: '/exam' }
+      }
+    ]
+  },
+  {
+    path: '/exam/edit/:id',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/exam/create.vue'),
+        name: 'ExamEdit',
+        meta: { title: '编辑考试', activeMenu: '/exam' }
+      }
+    ]
+  },
+  {
+    path: '/exam/detail/:id',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/exam/detail.vue'),
+        name: 'ExamDetail',
+        meta: { title: '考试详情', activeMenu: '/exam' }
+      }
+    ]
+  },
+  {
+    path: '/exam/:id/problems',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/exam/problems.vue'),
+        name: 'ExamProblems',
+        meta: { title: '管理题目', activeMenu: '/exam' }
+      }
+    ]
+  },
+  {
+    path: '/exam/:id/students',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/exam/students.vue'),
+        name: 'ExamStudents',
+        meta: { title: '管理学生', activeMenu: '/exam' }
+      }
+    ]
+  },
+  {
+    path: '/exam/room/:id',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/exam/exam-room.vue'),
+        name: 'ExamRoom',
+        meta: { title: '考试答题', activeMenu: '/exam' }
+      }
+    ]
   }
 ];
 

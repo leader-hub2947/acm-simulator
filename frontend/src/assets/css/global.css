@@ -1,0 +1,235 @@
+/* 全局样式 */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.logo {
+  height: 32px;
+  margin: 16px;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+}
+
+.site-layout-background {
+  background: #fff;
+}
+
+.ant-layout-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 24px;
+}
+
+.content-container {
+  padding: 24px;
+  min-height: 280px;
+}
+
+/* 登录页样式 */
+.login-page {
+  width: 100%;
+  height: 100vh;
+  background: linear-gradient(135deg, #1890ff 0%, #722ed1 100%);
+  overflow: hidden;
+  position: relative;
+}
+
+.login-page::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 900'%3E%3Cpolygon fill='%23a9d4ff' points='957 450 539 900 1396 900'/%3E%3Cpolygon fill='%237dadff' points='957 450 872.9 900 1396 900'/%3E%3Cpolygon fill='%23aed3ff' points='-60 900 398 662 816 900'/%3E%3Cpolygon fill='%237c9dff' points='337 900 398 662 816 900'/%3E%3Cpolygon fill='%23b4d1ff' points='1203 546 1552 900 876 900'/%3E%3Cpolygon fill='%237b8df7' points='1203 546 1552 900 1162 900'/%3E%3Cpolygon fill='%23baceff' points='641 695 886 900 367 900'/%3E%3Cpolygon fill='%237b7de9' points='587 900 641 695 886 900'/%3E%3Cpolygon fill='%23c1caff' points='1710 900 1401 632 1096 900'/%3E%3Cpolygon fill='%237b6ddb' points='1710 900 1401 632 1365 900'/%3E%3Cpolygon fill='%23c8c5ff' points='1210 900 971 687 725 900'/%3E%3Cpolygon fill='%237b5ecc' points='943 900 1210 900 971 687'/%3E%3C/svg%3E");
+  background-attachment: fixed;
+  background-size: cover;
+  opacity: 0.4;
+}
+
+.login-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.login-content {
+  width: 450px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.logo-circle {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #1890ff 0%, #722ed1 100%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 16px rgba(24, 144, 255, 0.3);
+}
+
+.login-card {
+  width: 100%;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+}
+
+.login-welcome {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.user-type-selector {
+  display: flex;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.user-type-selector .ant-radio-button-wrapper {
+  flex: 1;
+  text-align: center;
+  height: 40px;
+  line-height: 40px;
+  transition: all 0.3s;
+}
+
+.user-type-selector .ant-radio-button-wrapper:hover {
+  transform: translateY(-2px);
+}
+
+.ant-form-item-control-input-content .ant-input-affix-wrapper {
+  border-radius: 6px;
+  height: 45px;
+  padding: 0 11px;
+}
+
+.ant-form-item-control-input-content .ant-input-affix-wrapper:hover {
+  border-color: #40a9ff;
+  box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+}
+
+.site-form-item-icon {
+  color: #bfbfbf;
+}
+
+.form-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.login-button {
+  width: 100%;
+  height: 45px;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 500;
+  transition: all 0.3s;
+}
+
+.login-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(24, 144, 255, 0.3);
+}
+
+.login-footer {
+  margin-top: 24px;
+  text-align: center;
+}
+
+.login-footer .ant-typography {
+  color: rgba(255, 255, 255, 0.8) !important;
+}
+
+.card-container {
+  width: 100%;
+  margin: 0;
+}
+
+.dashboard-card {
+  height: 100%;
+  border-radius: 8px;
+}
+
+.statistics-container {
+  height: 350px;
+}
+
+.table-container {
+  margin-top: 16px;
+} 
+
+/* 确保统计卡片在各个屏幕尺寸下正确显示 */
+@media screen and (max-width: 576px) {
+  .ant-col-xs-24 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+  
+  .login-content {
+    width: 90%;
+    padding: 0 15px;
+  }
+  
+  .login-card {
+    padding: 15px;
+  }
+}
+
+@media screen and (min-width: 576px) and (max-width: 768px) {
+  .ant-col-sm-12 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media screen and (min-width: 768px) and (max-width: 992px) {
+  .ant-col-md-12 {
+    flex: 0 0 50%;
+    max-width: 50%;
+  }
+}
+
+@media screen and (min-width: 992px) {
+  .ant-col-lg-6 {
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+} 

@@ -1,0 +1,61 @@
+/* 自定义评论组件样式 */
+.custom-comment {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.custom-comment-inner {
+  display: flex;
+}
+
+.custom-comment-avatar {
+  flex-shrink: 0;
+  margin-right: 12px;
+}
+
+.custom-comment-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.custom-comment-content-author {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  margin-bottom: 4px;
+  font-size: 14px;
+}
+
+.custom-comment-content-author-name {
+  color: rgba(0, 0, 0, 0.85);
+  font-weight: 500;
+  margin-right: 8px;
+}
+
+.custom-comment-content-author-time {
+  color: rgba(0, 0, 0, 0.45);
+  white-space: nowrap;
+}
+
+.custom-comment-content-detail {
+  margin-bottom: 12px;
+}
+
+.custom-comment-actions {
+  margin-top: 12px;
+  margin-bottom: 0;
+  padding-left: 0;
+  list-style: none;
+}
+
+.custom-comment-actions > li {
+  display: inline-block;
+  margin-right: 10px;
+  color: rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+
+.custom-comment-nested {
+  margin-left: 44px;
+  margin-top: 16px;
+} 

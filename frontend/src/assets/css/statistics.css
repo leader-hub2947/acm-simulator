@@ -1,0 +1,87 @@
+/* 统计页面样式 */
+.statistics-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.statistic-card {
+  height: 100%;
+}
+
+.statistic-card .statistic-footer {
+  margin-top: 16px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.score-circle {
+  margin: 24px 0;
+}
+
+.score-circle .big-score {
+  font-size: 36px;
+  font-weight: bold;
+}
+
+.score-circle .small-text {
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+/* 知识点标签样式 */
+.tag-list {
+  margin-top: 16px;
+}
+
+.tag-list .ant-tag {
+  margin-bottom: 8px;
+  padding: 4px 8px;
+}
+
+/* 统计卡片样式 */
+.summary-card {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s;
+}
+
+.summary-card:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+/* 进度条样式 */
+.colored-progress .ant-progress-bg {
+  background-image: linear-gradient(to right, #52c41a, #1890ff);
+}
+
+/* 排名徽章 */
+.rank-badge {
+  background: linear-gradient(135deg, #faad14, #f5222d);
+  color: white;
+  font-weight: bold;
+  padding: 4px 12px;
+  border-radius: 12px;
+  display: inline-block;
+}
+
+/* 知识点分析表格 */
+.tag-accuracy-high {
+  color: #52c41a;
+}
+
+.tag-accuracy-medium {
+  color: #1890ff;
+}
+
+.tag-accuracy-low {
+  color: #faad14;
+}
+
+.tag-accuracy-very-low {
+  color: #f5222d;
+} 

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.edu.mapper.ProblemKnowledgeMapper">
+
+    <!-- 根据题目ID查询关联的知识点标签列表 -->
+    <select id="selectKnowledgeTagsByProblemId" resultType="org.dromara.edu.domain.vo.KnowledgeTagVo">
+        SELECT kt.id, kt.tag_name, kt.tag_category, kt.tag_color, kt.description, kt.problem_count
+        FROM tb_knowledge_tag kt
+        INNER JOIN tb_problem_knowledge pk ON kt.id = pk.knowledge_id
+        WHERE pk.problem_id = #{problemId}
+          AND kt.del_flag = '0'
+          AND kt.status = '0'
+        ORDER BY kt.sort_order ASC
+    </select>
+
+    <!-- 根据知识点ID查询关联的题目ID列表 -->
+    <select id="selectProblemIdsByKnowledgeId" resultType="java.lang.Long">
+        SELECT problem_id
+        FROM tb_problem_knowledge
+        WHERE knowledge_id = #{knowledgeId}
+    </select>
+
+</mapper>
+

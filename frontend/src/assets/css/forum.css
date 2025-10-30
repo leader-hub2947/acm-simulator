@@ -1,0 +1,116 @@
+/* 论坛样式 */
+.forum-container {
+  padding: 24px;
+}
+
+.forum-header {
+  margin-bottom: 24px;
+}
+
+.post-item {
+  transition: all 0.3s;
+}
+
+.post-item:hover {
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.post-detail-header {
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+}
+
+.post-content {
+  font-size: 16px;
+  line-height: 1.8;
+  margin-bottom: 24px;
+}
+
+.post-attachments {
+  background-color: #fafafa;
+  padding: 12px;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.post-footer {
+  border-top: 1px solid #f0f0f0;
+  padding-top: 16px;
+  margin-top: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.reply-editor {
+  margin-top: 24px;
+  margin-bottom: 24px;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}
+
+.comment-list {
+  margin-top: 24px;
+}
+
+.forum-sidebar {
+  padding: 16px;
+  background-color: #fafafa;
+  border-radius: 4px;
+  margin-bottom: 16px;
+}
+
+.forum-sidebar-title {
+  font-weight: bold;
+  border-bottom: 1px solid #f0f0f0;
+  padding-bottom: 8px;
+  margin-bottom: 16px;
+}
+
+.forum-category-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed #f0f0f0;
+}
+
+.forum-category-item:last-child {
+  border-bottom: none;
+}
+
+.post-tag-cloud {
+  margin-top: 16px;
+}
+
+@media (max-width: 768px) {
+  .forum-container {
+    padding: 12px;
+  }
+}
+
+/* 帖子编辑器 */
+.post-editor {
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.post-editor-header {
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+  background-color: #fafafa;
+}
+
+.post-editor-footer {
+  padding: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background-color: #fafafa;
+  border-top: 1px solid #f0f0f0;
+}
+
+.post-editor-content {
+  padding: 16px;
+} 

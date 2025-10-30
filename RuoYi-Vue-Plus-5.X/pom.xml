@@ -358,6 +358,20 @@
                 <version>${revision}</version>
             </dependency>
 
+            <!--  教育管理系统模块  -->
+            <dependency>
+                <groupId>org.dromara</groupId>
+                <artifactId>ruoyi-edu</artifactId>
+                <version>${revision}</version>
+            </dependency>
+
+            <!-- 强制指定 guava 版本，解决依赖冲突 -->
+            <dependency>
+                <groupId>com.google.guava</groupId>
+                <artifactId>guava</artifactId>
+                <version>32.1.3-jre</version>
+            </dependency>
+
         </dependencies>
     </dependencyManagement>
 

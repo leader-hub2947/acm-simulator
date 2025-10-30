@@ -21,7 +21,17 @@ public enum UserType {
     /**
      * 移动客户端用户
      */
-    APP_USER("app_user");
+    APP_USER("app_user"),
+
+    /**
+     * 学生用户
+     */
+    STUDENT_USER("student"),
+
+    /**
+     * 教师用户
+     */
+    TEACHER_USER("teacher");
 
     /**
      * 用户类型标识（用于 token、权限识别等）

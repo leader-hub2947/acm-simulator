@@ -19,9 +19,24 @@ export default defineConfig(({ mode, command }) => {
     // https://cn.vitejs.dev/config/#resolve-extensions
     plugins: createPlugins(env, command === 'build'),
     server: {
-      host: '0.0.0.0',
+      host: '0.0.0.0', // 监听所有地址
       port: Number(env.VITE_APP_PORT),
-      open: true,
+      strictPort: false,
+      open: false, // 通过 natapp 访问时关闭自动打开浏览器
+      cors: true, // 允许跨域
+      // 允许的主机名列表
+      allowedHosts: [
+        'localhost',
+        '127.0.0.1',
+        'h2978a62.natappfree.cc',
+        '.natappfree.cc' // 支持所有 natappfree.cc 的子域名
+      ],
+      // HMR 热更新配置 - 通过 natapp 访问时需要配置
+      hmr: {
+        protocol: 'wss', // natapp 使用 HTTPS，WebSocket 需要使用 WSS
+        host: 'h2978a62.natappfree.cc',
+        clientPort: 443, // natapp 的 HTTPS 端口
+      },
       proxy: {
         [env.VITE_APP_BASE_API]: {
           target: 'http://localhost:8080',

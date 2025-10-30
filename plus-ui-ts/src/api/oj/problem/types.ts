@@ -1,0 +1,107 @@
+import { BaseEntity, PageQuery } from '@/api/types';
+
+/**
+ * 题目查询对象类型
+ */
+export interface ProblemQuery extends PageQuery {
+  title?: string;
+  difficulty?: number;
+  problemType?: string;
+  status?: string;
+  creatorId?: number;
+  knowledgeIds?: number[];  // 知识点ID数组，用于筛选
+}
+
+/**
+ * 题目返回对象
+ */
+export interface ProblemVO extends BaseEntity {
+  id: number;
+  title: string;
+  description?: string;
+  inputFormat?: string;
+  outputFormat?: string;
+  sampleInput?: string;
+  sampleOutput?: string;
+  hint?: string;
+  difficulty?: number;
+  timeLimit?: number;
+  memoryLimit?: number;
+  submitCount?: number;
+  acceptCount?: number;
+  acceptRate?: number;
+  problemType?: string;
+  creatorId?: number;
+  status?: string;
+  auditUserId?: number;
+  auditReason?: string;
+  auditTime?: string;
+  remark?: string;
+  testCases?: TestCaseVO[];
+  knowledgeTags?: string[];  // 知识点标签名称列表
+}
+
+/**
+ * 题目表单类型
+ */
+export interface ProblemForm {
+  id?: number;
+  title: string;
+  description?: string;
+  inputFormat?: string;
+  outputFormat?: string;
+  sampleInput?: string;
+  sampleOutput?: string;
+  hint?: string;
+  difficulty?: number;
+  timeLimit?: number;
+  memoryLimit?: number;
+  problemType?: string;
+  remark?: string;
+  testCases?: TestCaseForm[];
+  knowledgeIds?: number[];  // 关联的知识点ID数组
+}
+
+/**
+ * 测试用例查询对象类型
+ */
+export interface TestCaseQuery extends PageQuery {
+  problemId?: number;
+  isSample?: string;
+}
+
+/**
+ * 测试用例返回对象
+ */
+export interface TestCaseVO extends BaseEntity {
+  id?: number;
+  problemId: number;
+  inputData: string;
+  outputData: string;
+  isSample?: string;
+  score?: number;
+  sortOrder?: number;
+}
+
+/**
+ * 测试用例表单类型
+ */
+export interface TestCaseForm {
+  id?: number;
+  problemId?: number;
+  inputData: string;
+  outputData: string;
+  isSample?: string;
+  score?: number;
+  sortOrder?: number;
+}
+
+/**
+ * 审核题目请求对象
+ */
+export interface AuditProblemRequest {
+  id: number;
+  status: string;
+  auditReason?: string;
+}
+

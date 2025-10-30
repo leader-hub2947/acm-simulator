@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.dromara.edu.mapper.ExamProblemMapper">
+
+    <resultMap type="org.dromara.edu.domain.vo.ExamProblemVo" id="ExamProblemResult">
+        <id property="id" column="id"/>
+        <result property="examId" column="exam_id"/>
+        <result property="problemId" column="problem_id"/>
+        <result property="score" column="score"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createTime" column="create_time"/>
+        <!-- 关联查询题目信息 -->
+        <result property="problemTitle" column="problem_title"/>
+        <result property="problemDifficulty" column="problem_difficulty"/>
+    </resultMap>
+
+    <!-- 查询考试题目列表（带题目信息） -->
+    <select id="selectExamProblemVoList" resultMap="ExamProblemResult">
+        SELECT 
+            ep.id,
+            ep.tenant_id,
+            ep.exam_id,
+            ep.problem_id,
+            ep.score,
+            ep.sort_order,
+            ep.create_dept,
+            ep.create_by,
+            ep.create_time,
+            ep.update_by,
+            ep.update_time,
+            p.title as problem_title,
+            p.difficulty as problem_difficulty
+        FROM tb_exam_problem ep
+        LEFT JOIN tb_problem p ON ep.problem_id = p.id
+        ${ew.getCustomSqlSegment}
+    </select>
+
+</mapper>
+
