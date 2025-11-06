@@ -81,7 +81,7 @@ public class ExamStudentVo implements Serializable {
     private Date createTime;
 
     /**
-     * 学生姓名（关联查询）
+     * 用户账号（关联查询）
      */
     private String userName;
 
@@ -94,6 +94,11 @@ public class ExamStudentVo implements Serializable {
      * 班级（关联查询）
      */
     private String className;
+
+    /**
+     * 学生真实姓名（关联查询）
+     */
+    private String name;
 
 }
 

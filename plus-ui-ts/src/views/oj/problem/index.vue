@@ -260,10 +260,28 @@
           </el-col>
         </el-row>
         <el-form-item label="知识点标签" prop="knowledgeTags">
-          <el-input
-            v-model="form.knowledgeTags"
-            placeholder="多个标签用逗号分隔"
-          />
+          <div style="display: flex; gap: 10px; align-items: flex-start;">
+            <el-select
+              v-model="form.knowledgeTags"
+              multiple
+              filterable
+              placeholder="请选择知识点标签"
+              style="flex: 1"
+            >
+              <el-option
+                v-for="tag in knowledgeTagOptions"
+                :key="tag"
+                :label="tag"
+                :value="tag"
+              />
+            </el-select>
+            <el-button type="primary" icon="Setting" @click="openTagManageDialog">
+              管理标签
+            </el-button>
+          </div>
+          <div style="color: #909399; font-size: 12px; margin-top: 5px;">
+            可选择已有标签，点击"管理标签"按钮进行标签的新增和删除
+          </div>
         </el-form-item>
         <el-row>
           <el-col :span="12">
@@ -452,6 +470,98 @@
       </el-table>
     </el-dialog>
 
+    <!-- 知识点标签管理对话框 -->
+    <el-dialog
+      v-model="tagManageDialog.visible"
+      title="知识点标签管理"
+      width="700px"
+      append-to-body
+    >
+      <!-- 新增标签区域 -->
+      <div style="margin-bottom: 20px;">
+        <el-row :gutter="10">
+          <el-col :span="16">
+            <el-input
+              v-model="newTagName"
+              placeholder="请输入新标签名称"
+              clearable
+              @keyup.enter="handleAddTag"
+            />
+          </el-col>
+          <el-col :span="8">
+            <el-button type="primary" icon="Plus" @click="handleAddTag" style="width: 100%">
+              新增标签
+            </el-button>
+          </el-col>
+        </el-row>
+      </div>
+
+      <el-divider>现有标签列表</el-divider>
+
+      <!-- 搜索筛选区域 -->
+      <div style="margin-bottom: 15px;">
+        <el-row :gutter="10">
+          <el-col :span="18">
+            <el-input
+              v-model="tagSearchKeyword"
+              placeholder="请输入标签名称进行搜索"
+              clearable
+              prefix-icon="Search"
+              @input="handleTagSearch"
+            />
+          </el-col>
+          <el-col :span="6">
+            <el-button icon="Refresh" @click="resetTagSearch" style="width: 100%">
+              重置
+            </el-button>
+          </el-col>
+        </el-row>
+      </div>
+
+      <el-table
+        v-loading="tagManageDialog.loading"
+        :data="filteredKnowledgeTagList"
+        border
+        @selection-change="handleTagSelectionChange"
+        max-height="400"
+      >
+        <el-table-column type="selection" width="50" align="center" />
+        <el-table-column label="序号" type="index" width="60" align="center" />
+        <el-table-column label="标签名称" prop="tagName" :show-overflow-tooltip="true" />
+        <el-table-column label="关联题目数" prop="problemCount" width="120" align="center">
+          <template #default="scope">
+            <el-tag type="info" size="small">{{ scope.row.problemCount || 0 }}</el-tag>
+          </template>
+        </el-table-column>
+        <el-table-column label="操作" width="100" align="center" fixed="right">
+          <template #default="scope">
+            <el-button
+              link
+              type="danger"
+              icon="Delete"
+              @click="handleDeleteSingleTag(scope.row)"
+            >
+              删除
+            </el-button>
+          </template>
+        </el-table-column>
+      </el-table>
+
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            type="danger"
+            icon="Delete"
+            :disabled="selectedTagIds.length === 0"
+            @click="handleBatchDeleteTags"
+          >
+            批量删除 ({{ selectedTagIds.length }})
+          </el-button>
+          <el-button @click="tagManageDialog.visible = false">关 闭</el-button>
+        </div>
+      </template>
+    </el-dialog>
+
     <!-- 测试样例管理对话框 -->
     <el-dialog
       v-model="testCaseDialog.visible"
@@ -559,6 +669,8 @@ import { listProblem, getProblemDetail, addProblem, updateProblem, delProblem, a
 import type { ProblemVO, ProblemForm, ProblemQuery } from '@/api/oj/problem/types';
 import { listByProblemId, addTestCase, updateTestCase, delTestCase } from '@/api/oj/testCase';
 import type { TestCaseVO, TestCaseForm } from '@/api/oj/testCase/types';
+import { getAllKnowledgeTags, addKnowledgeTag, delKnowledgeTag } from '@/api/oj/knowledgeTag';
+import type { KnowledgeTagVO } from '@/api/oj/knowledgeTag/types';
 import { useRouter } from 'vue-router';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
@@ -572,6 +684,32 @@ const ids = ref<Array<string | number>>([]);
 const single = ref(true);
 const multiple = ref(true);
 const total = ref(0);
+
+// 知识点标签列表
+const knowledgeTagList = ref<KnowledgeTagVO[]>([]);
+const knowledgeTagOptions = computed(() => 
+  knowledgeTagList.value.map(tag => tag.tagName)
+);
+
+// 标签管理对话框
+const tagManageDialog = reactive({
+  visible: false,
+  loading: false
+});
+const newTagName = ref('');
+const selectedTagIds = ref<number[]>([]);
+const tagSearchKeyword = ref('');
+
+// 根据搜索关键词过滤标签列表
+const filteredKnowledgeTagList = computed(() => {
+  if (!tagSearchKeyword.value || tagSearchKeyword.value.trim() === '') {
+    return knowledgeTagList.value;
+  }
+  const keyword = tagSearchKeyword.value.trim().toLowerCase();
+  return knowledgeTagList.value.filter(tag => 
+    tag.tagName.toLowerCase().includes(keyword)
+  );
+});
 
 const queryFormRef = ref<ElFormInstance>();
 const problemFormRef = ref<ElFormInstance>();
@@ -612,7 +750,7 @@ const initFormData: ProblemForm = {
   sampleOutput: '',
   hint: '',
   difficulty: 1,
-  knowledgeTags: '',
+  knowledgeTags: [],
   timeLimit: 1000,
   memoryLimit: 128,
   problemType: '2',
@@ -698,6 +836,12 @@ const handleUpdate = async (row?: ProblemVO) => {
   const _id = row?.id || ids.value[0];
   const res = await getProblemDetail(_id);
   Object.assign(form.value, res.data);
+  
+  // 确保 knowledgeTags 是数组
+  if (!Array.isArray(form.value.knowledgeTags)) {
+    form.value.knowledgeTags = [];
+  }
+  
   dialog.visible = true;
   dialog.title = '修改题目';
 };
@@ -882,8 +1026,131 @@ const handlePractice = (row: ProblemVO) => {
   });
 };
 
+/** 加载知识点标签列表 */
+const loadKnowledgeTags = async () => {
+  try {
+    const res = await getAllKnowledgeTags();
+    knowledgeTagList.value = res.data || [];
+  } catch (error) {
+    console.error('加载知识点标签失败', error);
+  }
+};
+
+/** 打开标签管理对话框 */
+const openTagManageDialog = () => {
+  tagManageDialog.visible = true;
+  tagSearchKeyword.value = ''; // 重置搜索关键词
+  selectedTagIds.value = []; // 重置选中项
+  loadKnowledgeTags();
+};
+
+/** 新增标签 */
+const handleAddTag = async () => {
+  if (!newTagName.value || !newTagName.value.trim()) {
+    proxy?.$modal.msgWarning('请输入标签名称');
+    return;
+  }
+
+  const tagName = newTagName.value.trim();
+
+  // 检查是否已存在
+  if (knowledgeTagList.value.some(tag => tag.tagName === tagName)) {
+    proxy?.$modal.msgWarning('该标签已存在');
+    return;
+  }
+
+  try {
+    tagManageDialog.loading = true;
+    await addKnowledgeTag({
+      tagName: tagName,
+      status: '0'
+    });
+    proxy?.$modal.msgSuccess('新增标签成功');
+    newTagName.value = '';
+    await loadKnowledgeTags();
+  } catch (error) {
+    console.error('新增标签失败', error);
+    proxy?.$modal.msgError('新增标签失败');
+  } finally {
+    tagManageDialog.loading = false;
+  }
+};
+
+/** 删除单个标签 */
+const handleDeleteSingleTag = async (row: KnowledgeTagVO) => {
+  if (row.problemCount && row.problemCount > 0) {
+    await proxy?.$modal.confirm(
+      `该标签已关联 ${row.problemCount} 道题目，删除后将解除关联，是否确认删除？`
+    );
+  } else {
+    await proxy?.$modal.confirm(`是否确认删除标签"${row.tagName}"？`);
+  }
+
+  try {
+    tagManageDialog.loading = true;
+    await delKnowledgeTag([row.id]);
+    proxy?.$modal.msgSuccess('删除成功');
+    await loadKnowledgeTags();
+  } catch (error) {
+    console.error('删除失败', error);
+    proxy?.$modal.msgError('删除失败');
+  } finally {
+    tagManageDialog.loading = false;
+  }
+};
+
+/** 批量删除标签 */
+const handleBatchDeleteTags = async () => {
+  if (selectedTagIds.value.length === 0) {
+    proxy?.$modal.msgWarning('请选择要删除的标签');
+    return;
+  }
+
+  // 检查是否有关联题目
+  const selectedTags = knowledgeTagList.value.filter(tag => 
+    selectedTagIds.value.includes(tag.id)
+  );
+  const totalProblems = selectedTags.reduce((sum, tag) => sum + (tag.problemCount || 0), 0);
+
+  let confirmMsg = `是否确认删除选中的 ${selectedTagIds.value.length} 个标签？`;
+  if (totalProblems > 0) {
+    confirmMsg += `\n这些标签共关联 ${totalProblems} 道题目，删除后将解除关联。`;
+  }
+
+  await proxy?.$modal.confirm(confirmMsg);
+
+  try {
+    tagManageDialog.loading = true;
+    await delKnowledgeTag(selectedTagIds.value);
+    proxy?.$modal.msgSuccess('批量删除成功');
+    selectedTagIds.value = [];
+    await loadKnowledgeTags();
+  } catch (error) {
+    console.error('批量删除失败', error);
+    proxy?.$modal.msgError('批量删除失败');
+  } finally {
+    tagManageDialog.loading = false;
+  }
+};
+
+/** 标签选择变化 */
+const handleTagSelectionChange = (selection: KnowledgeTagVO[]) => {
+  selectedTagIds.value = selection.map(item => item.id);
+};
+
+/** 标签搜索（由于使用computed，此方法可为空） */
+const handleTagSearch = () => {
+  // 搜索由 filteredKnowledgeTagList 计算属性自动处理
+};
+
+/** 重置标签搜索 */
+const resetTagSearch = () => {
+  tagSearchKeyword.value = '';
+};
+
 onMounted(() => {
   getList();
+  loadKnowledgeTags();
 });
 </script>
 

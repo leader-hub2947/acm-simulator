@@ -1,3 +1,5 @@
+import { PageQuery } from '@/api/system/types/userExt';
+
 /**
  * 论坛帖子查询对象
  */
@@ -270,12 +272,12 @@ export interface ForumCommentForm {
   /**
    * 帖子ID
    */
-  postId: number;
+  postId: string | number;
 
   /**
    * 父评论ID
    */
-  parentId?: number;
+  parentId?: string | number;
 
   /**
    * 评论内容
@@ -285,6 +287,6 @@ export interface ForumCommentForm {
   /**
    * 回复目标用户ID
    */
-  replyToUserId?: number;
+  replyToUserId?: string | number;
 }
 

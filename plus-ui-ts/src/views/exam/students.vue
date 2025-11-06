@@ -14,7 +14,7 @@
       <el-table v-loading="loading" :data="studentList" border>
         <el-table-column align="center" label="序号" type="index" width="60" />
         <el-table-column align="center" label="学号" prop="studentNo" width="150" />
-        <el-table-column align="center" label="姓名" prop="userName" width="120" />
+        <el-table-column align="center" label="姓名" prop="name" width="120" />
         <el-table-column align="center" label="班级" prop="className" show-overflow-tooltip />
         <el-table-column align="center" label="考试状态" prop="examStatus" width="100">
           <template #default="scope">
@@ -49,8 +49,8 @@
         <el-form-item label="学号" prop="studentNo">
           <el-input v-model="queryParams.studentNo" clearable placeholder="请输入学号" style="width: 200px" @keyup.enter="handleQuery" />
         </el-form-item>
-        <el-form-item label="姓名" prop="userName">
-          <el-input v-model="queryParams.userName" clearable placeholder="请输入姓名" style="width: 200px" @keyup.enter="handleQuery" />
+        <el-form-item label="姓名" prop="name">
+          <el-input v-model="queryParams.name" clearable placeholder="请输入姓名" style="width: 200px" @keyup.enter="handleQuery" />
         </el-form-item>
         <el-form-item label="班级" prop="className">
           <el-input v-model="queryParams.className" clearable placeholder="请输入班级" style="width: 200px" @keyup.enter="handleQuery" />
@@ -70,7 +70,7 @@
       >
         <el-table-column :reserve-selection="true" align="center" type="selection" width="55" />
         <el-table-column align="center" label="学号" prop="studentNo" width="150" />
-        <el-table-column align="center" label="姓名" prop="nickName" width="120" />
+        <el-table-column align="center" label="姓名" prop="name" width="120" />
         <el-table-column align="center" label="学院" prop="college" show-overflow-tooltip />
         <el-table-column align="center" label="专业" prop="major" show-overflow-tooltip />
         <el-table-column align="center" label="班级" prop="className" width="120" />
@@ -112,7 +112,7 @@ const queryParams = ref({
   pageNum: 1,
   pageSize: 10,
   studentNo: undefined,
-  userName: undefined,
+  name: undefined,
   className: undefined
 });
 
@@ -153,7 +153,7 @@ const resetQuery = () => {
     pageNum: 1,
     pageSize: 10,
     studentNo: undefined,
-    userName: undefined,
+    name: undefined,
     className: undefined
   };
   handleQuery();

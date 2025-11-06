@@ -243,7 +243,7 @@ export interface ExamStudentVO {
   submitTime?: string;
 
   /**
-   * 学生姓名（关联查询）
+   * 用户账号（关联查询）
    */
   userName?: string;
 
@@ -256,5 +256,10 @@ export interface ExamStudentVO {
    * 班级（关联查询）
    */
   className?: string;
+
+  /**
+   * 学生真实姓名（关联查询）
+   */
+  name?: string;
 }
 

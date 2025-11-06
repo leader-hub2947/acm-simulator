@@ -2,9 +2,10 @@ package org.dromara.edu.domain;
 
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-import org.dromara.common.mybatis.core.domain.BaseEntity;
 
 import java.io.Serial;
+import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 题目知识点关联对象 tb_problem_knowledge
@@ -14,7 +15,7 @@ import java.io.Serial;
  */
 @Data
 @TableName("tb_problem_knowledge")
-public class ProblemKnowledge extends BaseEntity {
+public class ProblemKnowledge implements Serializable {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -34,6 +35,18 @@ public class ProblemKnowledge extends BaseEntity {
      * 知识点ID
      */
     private Long knowledgeId;
+
+    /**
+     * 创建者
+     */
+    @TableField(fill = FieldFill.INSERT)
+    private Long createBy;
+
+    /**
+     * 创建时间
+     */
+    @TableField(fill = FieldFill.INSERT)
+    private Date createTime;
 
 }
 

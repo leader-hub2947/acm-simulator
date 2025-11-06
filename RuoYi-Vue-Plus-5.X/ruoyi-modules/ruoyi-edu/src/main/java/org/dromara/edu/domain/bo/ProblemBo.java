@@ -129,5 +129,10 @@ public class ProblemBo extends BaseEntity {
      */
     private String remark;
 
+    /**
+     * 知识点标签名称列表（前端提交）
+     */
+    private java.util.List<String> knowledgeTags;
+
 
 }

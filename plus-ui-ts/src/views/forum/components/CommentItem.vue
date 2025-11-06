@@ -58,7 +58,9 @@
 </template>
 
 <script lang="ts" setup name="CommentItem">
+import { computed } from 'vue';
 import type { ForumCommentVO } from '@/api/forum/types';
+import { useUserStore } from '@/store/modules/user';
 
 interface Props {
   comment: ForumCommentVO;

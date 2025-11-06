@@ -1,68 +1,85 @@
 package org.dromara.edu.service;
 
-import org.dromara.edu.domain.vo.VolunteerRegistrationVo;
-import org.dromara.edu.domain.bo.VolunteerRegistrationBo;
-import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
+import org.dromara.common.mybatis.core.page.TableDataInfo;
+import org.dromara.edu.domain.bo.VolunteerRegistrationBo;
+import org.dromara.edu.domain.vo.VolunteerRegistrationVo;
 
+import java.math.BigDecimal;
 import java.util.Collection;
 import java.util.List;
 
 /**
  * 志愿活动报名Service接口
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author system
+ * @date 2025-10-31
  */
 public interface IVolunteerRegistrationService {
 
     /**
      * 查询志愿活动报名
-     *
-     * @param id 主键
-     * @return 志愿活动报名
      */
     VolunteerRegistrationVo queryById(Long id);
 
     /**
-     * 分页查询志愿活动报名列表
-     *
-     * @param bo        查询条件
-     * @param pageQuery 分页参数
-     * @return 志愿活动报名分页列表
+     * 查询志愿活动报名列表
      */
     TableDataInfo<VolunteerRegistrationVo> queryPageList(VolunteerRegistrationBo bo, PageQuery pageQuery);
 
     /**
-     * 查询符合条件的志愿活动报名列表
-     *
-     * @param bo 查询条件
-     * @return 志愿活动报名列表
+     * 查询志愿活动报名列表
      */
     List<VolunteerRegistrationVo> queryList(VolunteerRegistrationBo bo);
 
     /**
      * 新增志愿活动报名
-     *
-     * @param bo 志愿活动报名
-     * @return 是否新增成功
      */
     Boolean insertByBo(VolunteerRegistrationBo bo);
 
     /**
      * 修改志愿活动报名
-     *
-     * @param bo 志愿活动报名
-     * @return 是否修改成功
      */
     Boolean updateByBo(VolunteerRegistrationBo bo);
 
     /**
      * 校验并批量删除志愿活动报名信息
-     *
-     * @param ids     待删除的主键集合
-     * @param isValid 是否进行有效性校验
-     * @return 是否删除成功
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    /**
+     * 学生报名活动
+     */
+    Boolean registerActivity(Long activityId);
+
+    /**
+     * 学生取消报名
+     */
+    Boolean cancelRegistration(Long activityId, String reason);
+
+    /**
+     * 审核报名申请
+     */
+    Boolean auditRegistration(Long id, String status, String auditReason);
+
+    /**
+     * 更新实际参与时长
+     */
+    Boolean updateActualDuration(Long id, BigDecimal duration, String isParticipated);
+
+    /**
+     * 批量设置实际参与时长（活动结束后）
+     */
+    Boolean batchUpdateActualDuration(Long activityId, BigDecimal duration);
+
+    /**
+     * 查询我的报名记录
+     */
+    TableDataInfo<VolunteerRegistrationVo> queryMyRegistrations(PageQuery pageQuery);
+
+    /**
+     * 查询待审核的报名列表
+     */
+    TableDataInfo<VolunteerRegistrationVo> queryPendingAudit(PageQuery pageQuery);
+
 }

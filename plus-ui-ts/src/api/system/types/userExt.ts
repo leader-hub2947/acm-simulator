@@ -219,6 +219,11 @@ export interface UserExtQuery extends PageQuery {
   studentNo?: string;
 
   /**
+   * 姓名
+   */
+  name?: string;
+
+  /**
    * 日期范围参数
    */
   params?: any;

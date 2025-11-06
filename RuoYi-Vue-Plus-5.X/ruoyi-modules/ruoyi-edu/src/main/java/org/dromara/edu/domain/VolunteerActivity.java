@@ -1,24 +1,24 @@
 package org.dromara.edu.domain;
 
-import org.dromara.common.tenant.core.TenantEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import org.dromara.common.mybatis.core.domain.BaseEntity;
 
 import java.io.Serial;
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 志愿活动对象 tb_volunteer_activity
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author system
+ * @date 2025-10-31
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("tb_volunteer_activity")
-public class VolunteerActivity extends TenantEntity {
+public class VolunteerActivity extends BaseEntity {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -28,6 +28,11 @@ public class VolunteerActivity extends TenantEntity {
      */
     @TableId(value = "id")
     private Long id;
+
+    /**
+     * 租户编号
+     */
+    private String tenantId;
 
     /**
      * 活动名称
@@ -52,17 +57,17 @@ public class VolunteerActivity extends TenantEntity {
     /**
      * 活动时长（小时）
      */
-    private Long duration;
+    private BigDecimal duration;
 
     /**
      * 最大参与人数
      */
-    private Long maxParticipants;
+    private Integer maxParticipants;
 
     /**
      * 当前报名人数
      */
-    private Long currentParticipants;
+    private Integer currentParticipants;
 
     /**
      * 活动状态（0报名中 1进行中 2已结束 3已取消）
@@ -89,6 +94,5 @@ public class VolunteerActivity extends TenantEntity {
      * 备注
      */
     private String remark;
-
 
 }

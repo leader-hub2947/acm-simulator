@@ -117,6 +117,10 @@
 </template>
 
 <script lang="ts" setup name="ForumPost">
+import { ref, reactive, getCurrentInstance } from 'vue';
+import { useRouter } from 'vue-router';
+import type { ComponentInternalInstance } from 'vue';
+import type { ElFormInstance, FormRules } from 'element-plus';
 import { listForumPost, getForumPost, delForumPost, addForumPost, updateForumPost, setPostTop, setPostEssence } from '@/api/forum/post';
 import type { ForumPostVO, ForumPostQuery, ForumPostForm } from '@/api/forum/types';
 

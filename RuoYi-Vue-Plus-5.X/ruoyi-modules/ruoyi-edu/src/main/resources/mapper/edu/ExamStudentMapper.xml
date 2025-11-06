@@ -18,6 +18,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <result property="userName" column="user_name"/>
         <result property="studentNo" column="student_no"/>
         <result property="className" column="class_name"/>
+        <result property="name" column="name"/>
     </resultMap>
 
     <!-- 查询考试学生列表（带用户信息） -->
@@ -37,9 +38,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             es.create_time,
             es.update_by,
             es.update_time,
-            u.nick_name as user_name,
+            u.user_name as user_name,
             ue.student_no,
-            ue.class_name
+            ue.class_name,
+            ue.name
         FROM tb_exam_student es
         LEFT JOIN sys_user u ON es.user_id = u.user_id
         LEFT JOIN tb_user_ext ue ON es.user_id = ue.user_id

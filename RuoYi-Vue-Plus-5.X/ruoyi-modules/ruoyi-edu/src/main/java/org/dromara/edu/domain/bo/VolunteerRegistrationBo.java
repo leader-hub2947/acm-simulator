@@ -1,21 +1,21 @@
 package org.dromara.edu.domain.bo;
 
-import org.dromara.edu.domain.VolunteerRegistration;
-import org.dromara.common.mybatis.core.domain.BaseEntity;
-import org.dromara.common.core.validate.AddGroup;
-import org.dromara.common.core.validate.EditGroup;
 import io.github.linpeilie.annotations.AutoMapper;
+import jakarta.validation.constraints.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import jakarta.validation.constraints.*;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import org.dromara.common.core.validate.AddGroup;
+import org.dromara.common.core.validate.EditGroup;
+import org.dromara.common.mybatis.core.domain.BaseEntity;
+import org.dromara.edu.domain.VolunteerRegistration;
+
+import java.math.BigDecimal;
 
 /**
  * 志愿活动报名业务对象 tb_volunteer_registration
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author system
+ * @date 2025-10-31
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
@@ -31,18 +31,13 @@ public class VolunteerRegistrationBo extends BaseEntity {
     /**
      * 活动ID
      */
-    @NotNull(message = "活动ID不能为空", groups = { AddGroup.class, EditGroup.class })
+    @NotNull(message = "活动ID不能为空", groups = { AddGroup.class })
     private Long activityId;
-
-    /**
-     * 学生用户ID
-     */
-    @NotNull(message = "学生用户ID不能为空", groups = { AddGroup.class, EditGroup.class })
-    private Long userId;
 
     /**
      * 申请类型（1报名 2取消报名）
      */
+    @NotBlank(message = "申请类型不能为空", groups = { AddGroup.class })
     private String applyType;
 
     /**
@@ -56,29 +51,19 @@ public class VolunteerRegistrationBo extends BaseEntity {
     private String registrationStatus;
 
     /**
-     * 审核人ID
-     */
-    private Long auditUserId;
-
-    /**
      * 审核意见
      */
     private String auditReason;
 
     /**
-     * 审核时间
-     */
-    private Date auditTime;
-
-    /**
      * 实际参与时长（小时）
      */
-    private Long actualDuration;
+    @DecimalMin(value = "0", message = "实际参与时长不能小于0")
+    private BigDecimal actualDuration;
 
     /**
      * 是否实际参与（0否 1是）
      */
     private String isParticipated;
-
 
 }

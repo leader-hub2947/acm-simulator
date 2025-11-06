@@ -3,7 +3,7 @@ package org.dromara.edu.domain;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import org.dromara.common.tenant.core.TenantEntity;
+import org.dromara.common.mybatis.core.domain.BaseEntity;
 
 import java.io.Serial;
 import java.math.BigDecimal;
@@ -11,13 +11,13 @@ import java.math.BigDecimal;
 /**
  * 课程成绩对象 tb_assessment_course
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author ruoyi
+ * @date 2025-11-05
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("tb_assessment_course")
-public class AssessmentCourse extends TenantEntity {
+public class AssessmentCourse extends BaseEntity {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -27,6 +27,11 @@ public class AssessmentCourse extends TenantEntity {
      */
     @TableId(value = "id")
     private Long id;
+
+    /**
+     * 租户编号
+     */
+    private String tenantId;
 
     /**
      * 学生用户ID
@@ -69,10 +74,13 @@ public class AssessmentCourse extends TenantEntity {
     private String courseType;
 
     /**
+     * 创建部门
+     */
+    private Long createDept;
+
+    /**
      * 删除标志（0代表存在 1代表删除）
      */
     @TableLogic
     private String delFlag;
-
-
 }

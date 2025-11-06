@@ -1,26 +1,23 @@
 package org.dromara.edu.domain.vo;
 
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import org.dromara.edu.domain.VolunteerActivity;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import org.dromara.common.excel.annotation.ExcelDictFormat;
+import org.dromara.common.excel.convert.ExcelDictConvert;
+import org.dromara.edu.domain.VolunteerActivity;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
-
-
 
 /**
  * 志愿活动视图对象 tb_volunteer_activity
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author system
+ * @date 2025-10-31
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -63,27 +60,31 @@ public class VolunteerActivityVo implements Serializable {
     /**
      * 活动时长（小时）
      */
-    @ExcelProperty(value = "活动时长", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(readConverterExp = "小=时")
-    private Long duration;
+    @ExcelProperty(value = "活动时长")
+    private BigDecimal duration;
 
     /**
      * 最大参与人数
      */
     @ExcelProperty(value = "最大参与人数")
-    private Long maxParticipants;
+    private Integer maxParticipants;
 
     /**
      * 当前报名人数
      */
     @ExcelProperty(value = "当前报名人数")
-    private Long currentParticipants;
+    private Integer currentParticipants;
+
+    /**
+     * 剩余名额
+     */
+    private Integer remainingQuota;
 
     /**
      * 活动状态（0报名中 1进行中 2已结束 3已取消）
      */
     @ExcelProperty(value = "活动状态", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(readConverterExp = "0=报名中,1=进行中,2=已结束,3=已取消")
+    @ExcelDictFormat(dictType = "volunteer_activity_status")
     private String activityStatus;
 
     /**
@@ -99,10 +100,25 @@ public class VolunteerActivityVo implements Serializable {
     private String contactPhone;
 
     /**
+     * 创建时间
+     */
+    @ExcelProperty(value = "创建时间")
+    private Date createTime;
+
+    /**
      * 备注
      */
     @ExcelProperty(value = "备注")
     private String remark;
 
+    /**
+     * 是否已报名（学生端使用）
+     */
+    private Boolean hasRegistered;
+
+    /**
+     * 报名状态（学生端使用）
+     */
+    private String registrationStatus;
 
 }

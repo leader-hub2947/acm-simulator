@@ -1,28 +1,23 @@
 package org.dromara.edu.domain.vo;
 
-import org.dromara.common.translation.annotation.Translation;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
-import org.dromara.common.translation.constant.TransConstant;
-import org.dromara.edu.domain.AssessmentMaterial;
 import cn.idev.excel.annotation.ExcelIgnoreUnannotated;
 import cn.idev.excel.annotation.ExcelProperty;
-import org.dromara.common.excel.annotation.ExcelDictFormat;
-import org.dromara.common.excel.convert.ExcelDictConvert;
 import io.github.linpeilie.annotations.AutoMapper;
 import lombok.Data;
+import org.dromara.common.excel.annotation.ExcelDictFormat;
+import org.dromara.common.excel.convert.ExcelDictConvert;
+import org.dromara.edu.domain.AssessmentMaterial;
 
 import java.io.Serial;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
-
-
 
 /**
  * 综测材料视图对象 tb_assessment_material
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author ruoyi
+ * @date 2025-11-05
  */
 @Data
 @ExcelIgnoreUnannotated
@@ -45,6 +40,24 @@ public class AssessmentMaterialVo implements Serializable {
     private Long userId;
 
     /**
+     * 学生姓名
+     */
+    @ExcelProperty(value = "学生姓名")
+    private String userName;
+
+    /**
+     * 学号
+     */
+    @ExcelProperty(value = "学号")
+    private String studentNo;
+
+    /**
+     * 班级
+     */
+    @ExcelProperty(value = "班级")
+    private String className;
+
+    /**
      * 材料类型（1德育 2智育 3体育 4其他）
      */
     @ExcelProperty(value = "材料类型", converter = ExcelDictConvert.class)
@@ -54,7 +67,7 @@ public class AssessmentMaterialVo implements Serializable {
     /**
      * 奖项/材料名称
      */
-    @ExcelProperty(value = "奖项/材料名称")
+    @ExcelProperty(value = "材料名称")
     private String title;
 
     /**
@@ -66,32 +79,25 @@ public class AssessmentMaterialVo implements Serializable {
     /**
      * 证明材料文件URL（JSON数组）
      */
-    @ExcelProperty(value = "证明材料文件URL", converter = ExcelDictConvert.class)
-    @ExcelDictFormat(readConverterExp = "J=SON数组")
     private String fileUrls;
 
-    /**
-     * 证明材料文件URL（JSON数组）Url
-     */
-    @Translation(type = TransConstant.OSS_ID_TO_URL, mapper = "fileUrls")
-    private String fileUrlsUrl;
     /**
      * 学生自评加分
      */
     @ExcelProperty(value = "学生自评加分")
-    private Long selfScore;
+    private BigDecimal selfScore;
 
     /**
      * 教师评定分数
      */
     @ExcelProperty(value = "教师评定分数")
-    private Long teacherScore;
+    private BigDecimal teacherScore;
 
     /**
      * 管理员终审分数
      */
     @ExcelProperty(value = "管理员终审分数")
-    private Long finalScore;
+    private BigDecimal finalScore;
 
     /**
      * 材料状态（0学生已提交 1教师初审通过 2教师初审拒绝 3管理员终审通过 4管理员终审拒绝）
@@ -107,12 +113,6 @@ public class AssessmentMaterialVo implements Serializable {
     private String teacherRemark;
 
     /**
-     * 教师审核人ID
-     */
-    @ExcelProperty(value = "教师审核人ID")
-    private Long teacherAuditUserId;
-
-    /**
      * 教师审核时间
      */
     @ExcelProperty(value = "教师审核时间")
@@ -125,22 +125,14 @@ public class AssessmentMaterialVo implements Serializable {
     private String adminRemark;
 
     /**
-     * 管理员审核人ID
-     */
-    @ExcelProperty(value = "管理员审核人ID")
-    private Long adminAuditUserId;
-
-    /**
      * 管理员审核时间
      */
     @ExcelProperty(value = "管理员审核时间")
     private Date adminAuditTime;
 
     /**
-     * 备注
+     * 创建时间
      */
-    @ExcelProperty(value = "备注")
-    private String remark;
-
-
+    @ExcelProperty(value = "创建时间")
+    private Date createTime;
 }

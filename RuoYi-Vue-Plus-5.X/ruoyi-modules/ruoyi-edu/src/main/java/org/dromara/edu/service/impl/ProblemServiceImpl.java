@@ -19,14 +19,19 @@ import org.dromara.edu.mapper.ProblemMapper;
 import org.dromara.edu.mapper.SubmissionMapper;
 import org.dromara.edu.service.IProblemService;
 import org.dromara.edu.service.ITestCaseService;
+import org.dromara.edu.service.IKnowledgeTagService;
 import org.dromara.edu.mapper.ProblemKnowledgeMapper;
+import org.dromara.edu.mapper.KnowledgeTagMapper;
 import org.dromara.edu.domain.ProblemKnowledge;
+import org.dromara.edu.domain.KnowledgeTag;
+import org.dromara.edu.domain.bo.KnowledgeTagBo;
 import org.dromara.common.satoken.utils.LoginHelper;
 
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.Collection;
+import java.util.ArrayList;
 import java.util.stream.Collectors;
 
 /**
@@ -44,6 +49,8 @@ public class ProblemServiceImpl implements IProblemService {
     private final ITestCaseService testCaseService;
     private final ProblemKnowledgeMapper problemKnowledgeMapper;
     private final SubmissionMapper submissionMapper;
+    private final IKnowledgeTagService knowledgeTagService;
+    private final KnowledgeTagMapper knowledgeTagMapper;
 
     /**
      * 查询题目
@@ -128,6 +135,8 @@ public class ProblemServiceImpl implements IProblemService {
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
             bo.setId(add.getId());
+            // 处理知识点标签
+            handleKnowledgeTags(add.getId(), bo.getKnowledgeTags());
         }
         return flag;
     }
@@ -142,7 +151,12 @@ public class ProblemServiceImpl implements IProblemService {
     public Boolean updateByBo(ProblemBo bo) {
         Problem update = MapstructUtils.convert(bo, Problem.class);
         validEntityBeforeSave(update);
-        return baseMapper.updateById(update) > 0;
+        boolean flag = baseMapper.updateById(update) > 0;
+        if (flag) {
+            // 处理知识点标签
+            handleKnowledgeTags(bo.getId(), bo.getKnowledgeTags());
+        }
+        return flag;
     }
 
     /**
@@ -185,12 +199,12 @@ public class ProblemServiceImpl implements IProblemService {
         problem.setAuditReason(auditReason);
         problem.setAuditUserId(LoginHelper.getUserId());
         problem.setAuditTime(new Date());
-        
+
         // 如果审核通过，将题目类型设置为系统题库
         if ("1".equals(status)) {
             problem.setProblemType("1");
         }
-        
+
         return baseMapper.updateById(problem) > 0;
     }
 
@@ -217,12 +231,73 @@ public class ProblemServiceImpl implements IProblemService {
     }
 
     /**
+     * 处理知识点标签（根据标签名称查找或创建标签，并保存关联）
+     *
+     * @param problemId 题目ID
+     * @param tagNames  标签名称列表
+     */
+    private void handleKnowledgeTags(Long problemId, List<String> tagNames) {
+        if (tagNames == null || tagNames.isEmpty()) {
+            // 如果没有标签，删除所有关联
+            saveProblemKnowledge(problemId, new ArrayList<>());
+            return;
+        }
+
+        List<Long> knowledgeIds = new ArrayList<>();
+        for (String tagName : tagNames) {
+            if (StringUtils.isBlank(tagName)) {
+                continue;
+            }
+            // 根据标签名称查找或创建知识点标签
+            Long tagId = findOrCreateKnowledgeTag(tagName.trim());
+            if (tagId != null) {
+                knowledgeIds.add(tagId);
+            }
+        }
+
+        // 保存题目和知识点的关联
+        saveProblemKnowledge(problemId, knowledgeIds);
+    }
+
+    /**
+     * 根据标签名称查找或创建知识点标签
+     *
+     * @param tagName 标签名称
+     * @return 标签ID
+     */
+    private Long findOrCreateKnowledgeTag(String tagName) {
+        // 先查询是否存在该标签
+        LambdaQueryWrapper<KnowledgeTag> lqw = Wrappers.lambdaQuery();
+        lqw.eq(KnowledgeTag::getTagName, tagName);
+        lqw.eq(KnowledgeTag::getStatus, "0");
+        KnowledgeTag existingTag = knowledgeTagMapper.selectOne(lqw);
+
+        if (existingTag != null) {
+            return existingTag.getId();
+        }
+
+        // 不存在则创建新标签
+        KnowledgeTagBo tagBo = new KnowledgeTagBo();
+        tagBo.setTagName(tagName);
+        tagBo.setStatus("0");
+        tagBo.setSortOrder(0);
+
+        boolean success = knowledgeTagService.insertByBo(tagBo);
+        if (success) {
+            log.info("自动创建知识点标签: {}", tagName);
+            return tagBo.getId();
+        }
+
+        return null;
+    }
+
+    /**
      * 保存题目知识点关联
      *
      * @param problemId     题目ID
      * @param knowledgeIds  知识点ID列表
      */
-    public void saveProblemKnowledge(Long problemId, List<Long> knowledgeIds) {
+    private void saveProblemKnowledge(Long problemId, List<Long> knowledgeIds) {
         // 先删除旧的关联
         LambdaQueryWrapper<ProblemKnowledge> lqw = Wrappers.lambdaQuery();
         lqw.eq(ProblemKnowledge::getProblemId, problemId);
@@ -267,29 +342,29 @@ public class ProblemServiceImpl implements IProblemService {
         if (problemList == null || problemList.isEmpty()) {
             return;
         }
-        
+
         try {
             // 获取当前用户ID
             Long userId = LoginHelper.getUserId();
-            
+
             // 提取所有题目ID
             List<Long> problemIds = problemList.stream()
                 .map(ProblemVo::getId)
                 .collect(Collectors.toList());
-            
+
             // 批量查询用户对这些题目的提交状态
             LambdaQueryWrapper<Submission> lqw = Wrappers.lambdaQuery();
             lqw.eq(Submission::getUserId, userId);
             lqw.in(Submission::getProblemId, problemIds);
             lqw.eq(Submission::getIsDraft, "0"); // 只统计非草稿的提交
             lqw.select(Submission::getProblemId, Submission::getStatus);
-            
+
             List<Submission> submissions = submissionMapper.selectList(lqw);
-            
+
             // 将提交记录按题目ID分组
             Map<Long, List<Submission>> submissionMap = submissions.stream()
                 .collect(Collectors.groupingBy(Submission::getProblemId));
-            
+
             // 为每道题目设置用户状态
             for (ProblemVo problemVo : problemList) {
                 List<Submission> userSubmissions = submissionMap.get(problemVo.getId());
@@ -297,11 +372,11 @@ public class ProblemServiceImpl implements IProblemService {
                     // 没有提交记录，保持null（前端显示"未尝试"）
                     continue;
                 }
-                
+
                 // 检查是否有通过的提交（status=2）
                 boolean hasAccepted = userSubmissions.stream()
                     .anyMatch(s -> "2".equals(s.getStatus()));
-                
+
                 if (hasAccepted) {
                     problemVo.setUserStatus("accepted");
                 } else {

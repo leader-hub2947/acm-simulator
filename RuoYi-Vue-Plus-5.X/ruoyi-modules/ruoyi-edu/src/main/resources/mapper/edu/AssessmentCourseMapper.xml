@@ -4,4 +4,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.dromara.edu.mapper.AssessmentCourseMapper">
 
+    <resultMap type="org.dromara.edu.domain.vo.AssessmentCourseVo" id="AssessmentCourseResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="studentNo"    column="student_no"    />
+        <result property="className"    column="class_name"    />
+        <result property="courseName"    column="course_name"    />
+        <result property="courseCode"    column="course_code"    />
+        <result property="credits"    column="credits"    />
+        <result property="score"    column="score"    />
+        <result property="semester"    column="semester"    />
+        <result property="academicYear"    column="academic_year"    />
+        <result property="courseType"    column="course_type"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
 </mapper>

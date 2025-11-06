@@ -37,4 +37,9 @@ public interface UserExtMapper extends BaseMapperPlus<UserExt, UserExtVo> {
      * 根据用户ID查询用户扩展信息（关联用户表）
      */
     UserExtVo selectUserExtByUserId(@Param("userId") Long userId);
+
+    /**
+     * 查询学生用户扩展信息列表（排除管理员和教师，用于综测排名）
+     */
+    List<UserExtVo> selectStudentUserExtList(@Param(Constants.WRAPPER) Wrapper<UserExt> queryWrapper);
 }

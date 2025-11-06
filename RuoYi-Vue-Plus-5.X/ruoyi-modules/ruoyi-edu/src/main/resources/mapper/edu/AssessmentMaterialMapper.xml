@@ -4,4 +4,25 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.dromara.edu.mapper.AssessmentMaterialMapper">
 
+    <resultMap type="org.dromara.edu.domain.vo.AssessmentMaterialVo" id="AssessmentMaterialResult">
+        <result property="id"    column="id"    />
+        <result property="userId"    column="user_id"    />
+        <result property="userName"    column="user_name"    />
+        <result property="studentNo"    column="student_no"    />
+        <result property="className"    column="class_name"    />
+        <result property="materialType"    column="material_type"    />
+        <result property="title"    column="title"    />
+        <result property="description"    column="description"    />
+        <result property="fileUrls"    column="file_urls"    />
+        <result property="selfScore"    column="self_score"    />
+        <result property="teacherScore"    column="teacher_score"    />
+        <result property="finalScore"    column="final_score"    />
+        <result property="materialStatus"    column="material_status"    />
+        <result property="teacherRemark"    column="teacher_remark"    />
+        <result property="teacherAuditTime"    column="teacher_audit_time"    />
+        <result property="adminRemark"    column="admin_remark"    />
+        <result property="adminAuditTime"    column="admin_audit_time"    />
+        <result property="createTime"    column="create_time"    />
+    </resultMap>
+
 </mapper>

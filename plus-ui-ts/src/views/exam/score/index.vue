@@ -58,7 +58,7 @@
           </template>
         </el-table-column>
         <el-table-column align="center" label="学号" prop="studentNo" width="150" />
-        <el-table-column align="center" label="姓名" prop="userName" width="120" />
+        <el-table-column align="center" label="姓名" prop="name" width="120" />
         <el-table-column align="center" label="班级" prop="className" show-overflow-tooltip />
         <el-table-column align="center" label="考试状态" prop="examStatus" width="100">
           <template #default="scope">

@@ -34,44 +34,52 @@ CREATE TABLE tb_user_ext (
 -- ----------------------------
 -- 题目表
 -- ----------------------------
-CREATE TABLE tb_problem (
-    id                      BIGINT(20)      NOT NULL                   COMMENT '题目ID',
-    tenant_id               VARCHAR(20)     DEFAULT '000000'           COMMENT '租户编号',
-    title                   VARCHAR(200)    NOT NULL                   COMMENT '题目标题',
-    description             LONGTEXT                                   COMMENT '题目描述',
-    input_format            TEXT                                       COMMENT '输入格式说明',
-    output_format           TEXT                                       COMMENT '输出格式说明',
-    sample_input            TEXT                                       COMMENT '样例输入',
-    sample_output           TEXT                                       COMMENT '样例输出',
-    hint                    TEXT                                       COMMENT '提示信息',
-    difficulty              TINYINT         DEFAULT 1                  COMMENT '难度等级（1简单 2中等 3困难）',
-    chapter                 VARCHAR(100)    DEFAULT ''                 COMMENT '所属章节',
-    knowledge_tags          VARCHAR(500)    DEFAULT ''                 COMMENT '知识点标签（JSON数组）',
-    time_limit              INT             DEFAULT 1000               COMMENT '时间限制（毫秒）',
-    memory_limit            INT             DEFAULT 128                COMMENT '内存限制（MB）',
-    submit_count            INT             DEFAULT 0                  COMMENT '提交总次数',
-    accept_count            INT             DEFAULT 0                  COMMENT '通过总次数',
-    accept_rate             DECIMAL(5,2)    DEFAULT 0.00               COMMENT '通过率（百分比）',
-    problem_type            CHAR(1)         DEFAULT '1'                COMMENT '题目类型（1系统题库 2个人题库）',
-    creator_id              BIGINT(20)      DEFAULT NULL               COMMENT '创建者ID（教师）',
-    status                  CHAR(1)         DEFAULT '0'                COMMENT '状态（0待审核 1已通过 2已拒绝）',
-    audit_user_id           BIGINT(20)      DEFAULT NULL               COMMENT '审核人ID',
-    audit_reason            VARCHAR(500)    DEFAULT NULL               COMMENT '审核意见',
-    audit_time              DATETIME                                   COMMENT '审核时间',
-    create_dept             BIGINT(20)      DEFAULT NULL               COMMENT '创建部门',
-    create_by               BIGINT(20)      DEFAULT NULL               COMMENT '创建者',
-    create_time             DATETIME                                   COMMENT '创建时间',
-    update_by               BIGINT(20)      DEFAULT NULL               COMMENT '更新者',
-    update_time             DATETIME                                   COMMENT '更新时间',
-    del_flag                CHAR(1)         DEFAULT '0'                COMMENT '删除标志（0代表存在 1代表删除）',
-    remark                  VARCHAR(500)    DEFAULT NULL               COMMENT '备注',
-    PRIMARY KEY (id),
-    KEY idx_difficulty (difficulty),
-    KEY idx_chapter (chapter),
-    KEY idx_problem_type (problem_type),
-    KEY idx_creator_id (creator_id),
-    KEY idx_status (status)
-) ENGINE=InnoDB COMMENT='题目表';
+create table tb_problem
+(
+    id            bigint                         not null comment '题目ID'
+        primary key,
+    tenant_id     varchar(20)   default '000000' null comment '租户编号',
+    title         varchar(200)                   not null comment '题目标题',
+    description   longtext                       null comment '题目描述',
+    input_format  text                           null comment '输入格式说明',
+    output_format text                           null comment '输出格式说明',
+    sample_input  text                           null comment '样例输入',
+    sample_output text                           null comment '样例输出',
+    hint          text                           null comment '提示信息',
+    difficulty    tinyint       default 1        null comment '难度等级（1简单 2中等 3困难）',
+    time_limit    int           default 1000     null comment '时间限制（毫秒）',
+    memory_limit  int           default 128      null comment '内存限制（MB）',
+    submit_count  int           default 0        null comment '提交总次数',
+    accept_count  int           default 0        null comment '通过总次数',
+    accept_rate   decimal(5, 2) default 0.00     null comment '通过率（百分比）',
+    problem_type  char          default '1'      null comment '题目类型（1系统题库 2个人题库）',
+    creator_id    bigint                         null comment '创建者ID（教师）',
+    status        char          default '0'      null comment '状态（0待审核 1已通过 2已拒绝）',
+    audit_user_id bigint                         null comment '审核人ID',
+    audit_reason  varchar(500)                   null comment '审核意见',
+    audit_time    datetime                       null comment '审核时间',
+    create_dept   bigint                         null comment '创建部门',
+    create_by     bigint                         null comment '创建者',
+    create_time   datetime                       null comment '创建时间',
+    update_by     bigint                         null comment '更新者',
+    update_time   datetime                       null comment '更新时间',
+    del_flag      char          default '0'      null comment '删除标志（0代表存在 1代表删除）',
+    remark        varchar(500)                   null comment '备注'
+)
+    comment '题目表';
+
+create index idx_creator_id
+    on tb_problem (creator_id);
+
+create index idx_difficulty
+    on tb_problem (difficulty);
+
+create index idx_problem_type
+    on tb_problem (problem_type);
+
+create index idx_status
+    on tb_problem (status);
+
 
 -- ----------------------------
 -- 测试用例表
@@ -125,6 +133,85 @@ CREATE TABLE tb_submission (
     KEY idx_submit_status (submit_status),
     KEY idx_create_time (create_time)
 ) ENGINE=InnoDB COMMENT='代码提交记录表';
+
+
+-- ----------------------------
+-- 知识点标签表
+-- ----------------------------
+create table tb_knowledge_tag
+(
+    id            bigint                        not null comment '知识点ID'
+        primary key,
+    tenant_id     varchar(20)  default '000000' null comment '租户编号',
+    tag_name      varchar(100)                  not null comment '知识点名称',
+    tag_category  varchar(50)  default ''       null comment '知识点分类（如：数据结构、算法、语法等）',
+    tag_color     varchar(20)  default ''       null comment '标签颜色（用于前端展示）',
+    description   varchar(500) default ''       null comment '知识点描述',
+    sort_order    int          default 0        null comment '排序顺序',
+    problem_count int          default 0        null comment '关联题目数量',
+    status        char         default '0'      null comment '状态（0正常 1停用）',
+    create_dept   bigint                        null comment '创建部门',
+    create_by     bigint                        null comment '创建者',
+    create_time   datetime                      null comment '创建时间',
+    update_by     bigint                        null comment '更新者',
+    update_time   datetime                      null comment '更新时间',
+    del_flag      char         default '0'      null comment '删除标志（0代表存在 1代表删除）',
+    remark        varchar(500)                  null comment '备注',
+    constraint uk_tag_name
+        unique (tenant_id, tag_name)
+)
+    comment '知识点标签表';
+
+create index idx_sort_order
+    on tb_knowledge_tag (sort_order);
+
+create index idx_tag_category
+    on tb_knowledge_tag (tag_category);
+
+
+-- ----------------------------
+-- 题目知识点关联表
+-- ----------------------------
+create table tb_problem_knowledge
+(
+    id           bigint   not null comment '关联ID'
+        primary key,
+    problem_id   bigint   not null comment '题目ID',
+    knowledge_id bigint   not null comment '知识点ID',
+    create_by    bigint   null comment '创建者',
+    create_time  datetime null comment '创建时间',
+    constraint uk_problem_knowledge
+        unique (problem_id, knowledge_id)
+)
+    comment '题目知识点关联表';
+
+create index idx_knowledge_id
+    on tb_problem_knowledge (knowledge_id);
+
+create index idx_problem_id
+    on tb_problem_knowledge (problem_id);
+
+create definer = root@localhost trigger trg_problem_knowledge_delete
+    after delete
+    on tb_problem_knowledge
+    for each row
+BEGIN
+    UPDATE tb_knowledge_tag
+    SET problem_count = problem_count - 1
+    WHERE id = OLD.knowledge_id AND problem_count > 0;
+END;
+
+create definer = root@localhost trigger trg_problem_knowledge_insert
+    after insert
+    on tb_problem_knowledge
+    for each row
+BEGIN
+    UPDATE tb_knowledge_tag
+    SET problem_count = problem_count + 1
+    WHERE id = NEW.knowledge_id;
+END;
+
+
 
 -- ----------------------------
 -- 考试表

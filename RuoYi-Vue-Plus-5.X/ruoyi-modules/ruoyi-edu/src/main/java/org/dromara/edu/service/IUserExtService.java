@@ -57,7 +57,37 @@ public interface IUserExtService {
     Boolean updateVolunteerHours(Long userId, java.math.BigDecimal hours);
 
     /**
+     * 增加志愿时长（累加）
+     */
+    Boolean addVolunteerDuration(Long userId, java.math.BigDecimal duration);
+
+    /**
      * 计算并更新综测总分
      */
     Boolean calculateAndUpdateTotalScore(Long userId);
+
+    /**
+     * 更新综测分数（德育/智育/体育附加分）
+     * 
+     * @param userId 用户ID
+     * @param materialType 材料类型（1德育 2智育 3体育 4其他）
+     * @param score 分数
+     */
+    Boolean updateAssessmentScore(Long userId, String materialType, java.math.BigDecimal score);
+
+    /**
+     * 更新智育基础分
+     * 
+     * @param userId 用户ID
+     * @param score 智育基础分
+     */
+    Boolean updateIntellectualBaseScore(Long userId, java.math.BigDecimal score);
+
+    /**
+     * 根据学号获取用户ID
+     * 
+     * @param studentNo 学号
+     * @return 用户ID
+     */
+    Long getUserIdByStudentNo(String studentNo);
 }

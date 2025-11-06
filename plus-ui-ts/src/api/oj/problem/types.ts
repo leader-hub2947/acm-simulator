@@ -60,6 +60,7 @@ export interface ProblemForm {
   remark?: string;
   testCases?: TestCaseForm[];
   knowledgeIds?: number[];  // 关联的知识点ID数组
+  knowledgeTags?: string[];  // 知识点标签名称数组
 }
 
 /**

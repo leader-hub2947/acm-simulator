@@ -180,6 +180,19 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: '考试答题', activeMenu: '/exam' }
       }
     ]
+  },
+  {
+    path: '/forum/post-detail',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/forum/post-detail.vue'),
+        name: 'PostDetail',
+        meta: { title: '帖子详情', activeMenu: '/forum' }
+      }
+    ]
   }
 ];
 

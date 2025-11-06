@@ -1,7 +1,104 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper
-PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+    PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+    "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.dromara.edu.mapper.VolunteerRegistrationMapper">
+
+    <resultMap type="org.dromara.edu.domain.VolunteerRegistration" id="VolunteerRegistrationResult">
+        <result property="id" column="id"/>
+        <result property="tenantId" column="tenant_id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="applyType" column="apply_type"/>
+        <result property="applyReason" column="apply_reason"/>
+        <result property="registrationStatus" column="registration_status"/>
+        <result property="auditUserId" column="audit_user_id"/>
+        <result property="auditReason" column="audit_reason"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="actualDuration" column="actual_duration"/>
+        <result property="isParticipated" column="is_participated"/>
+        <result property="createDept" column="create_dept"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+
+    <resultMap type="org.dromara.edu.domain.vo.VolunteerRegistrationVo" id="VolunteerRegistrationVoResult">
+        <result property="id" column="id"/>
+        <result property="activityId" column="activity_id"/>
+        <result property="activityTitle" column="activity_title"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="className" column="class_name"/>
+        <result property="applyType" column="apply_type"/>
+        <result property="applyReason" column="apply_reason"/>
+        <result property="registrationStatus" column="registration_status"/>
+        <result property="auditUserId" column="audit_user_id"/>
+        <result property="auditUserName" column="audit_user_name"/>
+        <result property="auditReason" column="audit_reason"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="actualDuration" column="actual_duration"/>
+        <result property="isParticipated" column="is_participated"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <sql id="selectVolunteerRegistrationVo">
+        SELECT 
+            r.id,
+            r.activity_id,
+            a.title AS activity_title,
+            r.user_id,
+            u.nick_name AS user_name,
+            e.student_no,
+            e.class_name,
+            r.apply_type,
+            r.apply_reason,
+            r.registration_status,
+            r.audit_user_id,
+            au.nick_name AS audit_user_name,
+            r.audit_reason,
+            r.audit_time,
+            r.actual_duration,
+            r.is_participated,
+            r.create_time
+        FROM tb_volunteer_registration r
+        LEFT JOIN tb_volunteer_activity a ON r.activity_id = a.id AND a.del_flag = '0'
+        LEFT JOIN sys_user u ON r.user_id = u.user_id
+        LEFT JOIN tb_user_ext e ON r.user_id = e.user_id
+        LEFT JOIN sys_user au ON r.audit_user_id = au.user_id
+    </sql>
+
+    <!-- 查询报名详情（带关联） -->
+    <select id="selectRegistrationVoById" resultMap="VolunteerRegistrationVoResult">
+        <include refid="selectVolunteerRegistrationVo"/>
+        WHERE r.id = #{id} AND r.del_flag = '0'
+    </select>
+
+    <!-- 查询报名列表（带关联） -->
+    <select id="selectRegistrationVoList" resultMap="VolunteerRegistrationVoResult">
+        <include refid="selectVolunteerRegistrationVo"/>
+        <where>
+            r.del_flag = '0'
+            <if test="ew != null and ew.sqlSegment != null and ew.sqlSegment != ''">
+                AND ${ew.sqlSegment}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 分页查询报名列表（带关联） -->
+    <select id="selectRegistrationVoPage" resultMap="VolunteerRegistrationVoResult">
+        <include refid="selectVolunteerRegistrationVo"/>
+        <where>
+            r.del_flag = '0'
+            <if test="ew != null and ew.sqlSegment != null and ew.sqlSegment != ''">
+                AND ${ew.sqlSegment}
+            </if>
+        </where>
+        ORDER BY r.create_time DESC
+    </select>
 
 </mapper>

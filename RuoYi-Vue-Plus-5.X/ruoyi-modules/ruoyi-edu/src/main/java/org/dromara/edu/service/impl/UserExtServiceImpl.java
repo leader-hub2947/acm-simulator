@@ -77,6 +77,7 @@ public class UserExtServiceImpl implements IUserExtService {
         lqw.like(StringUtils.isNotBlank(bo.getMajor()), UserExt::getMajor, bo.getMajor());
         lqw.like(StringUtils.isNotBlank(bo.getClassName()), UserExt::getClassName, bo.getClassName());
         lqw.like(StringUtils.isNotBlank(bo.getStudentNo()), UserExt::getStudentNo, bo.getStudentNo());
+        lqw.like(StringUtils.isNotBlank(bo.getName()), UserExt::getName, bo.getName());
         lqw.orderByDesc(UserExt::getCreateTime);
         return lqw;
     }
@@ -148,6 +149,21 @@ public class UserExtServiceImpl implements IUserExtService {
     }
 
     /**
+     * 增加志愿时长（累加）
+     */
+    @Override
+    public Boolean addVolunteerDuration(Long userId, BigDecimal duration) {
+        UserExt userExt = baseMapper.selectOne(Wrappers.lambdaQuery(UserExt.class)
+            .eq(UserExt::getUserId, userId));
+        if (userExt == null) {
+            return false;
+        }
+        BigDecimal currentDuration = userExt.getVolunteerCompleted() == null ? BigDecimal.ZERO : userExt.getVolunteerCompleted();
+        userExt.setVolunteerCompleted(currentDuration.add(duration));
+        return baseMapper.updateById(userExt) > 0;
+    }
+
+    /**
      * 计算并更新综测总分
      */
     @Override
@@ -159,5 +175,70 @@ public class UserExtServiceImpl implements IUserExtService {
         }
         validEntityBeforeSave(userExt);
         return baseMapper.updateById(userExt) > 0;
+    }
+
+    /**
+     * 更新综测分数（德育/智育/体育附加分）
+     */
+    @Override
+    public Boolean updateAssessmentScore(Long userId, String materialType, BigDecimal score) {
+        UserExt userExt = baseMapper.selectOne(Wrappers.lambdaQuery(UserExt.class)
+            .eq(UserExt::getUserId, userId));
+        if (userExt == null) {
+            return false;
+        }
+
+        // 根据材料类型更新对应的附加分
+        switch (materialType) {
+            case "1": // 德育
+                BigDecimal currentMoralExtra = userExt.getScoreMoralExtra() == null ? BigDecimal.ZERO : userExt.getScoreMoralExtra();
+                userExt.setScoreMoralExtra(currentMoralExtra.add(score));
+                break;
+            case "2": // 智育
+                BigDecimal currentIntellectualExtra = userExt.getScoreIntellectualExtra() == null ? BigDecimal.ZERO : userExt.getScoreIntellectualExtra();
+                userExt.setScoreIntellectualExtra(currentIntellectualExtra.add(score));
+                break;
+            case "3": // 体育
+                BigDecimal currentPhysicalExtra = userExt.getScorePhysicalExtra() == null ? BigDecimal.ZERO : userExt.getScorePhysicalExtra();
+                userExt.setScorePhysicalExtra(currentPhysicalExtra.add(score));
+                break;
+            case "4": // 其他
+                BigDecimal currentOther = userExt.getScoreOther() == null ? BigDecimal.ZERO : userExt.getScoreOther();
+                userExt.setScoreOther(currentOther.add(score));
+                break;
+            default:
+                return false;
+        }
+
+        // 重新计算总分
+        validEntityBeforeSave(userExt);
+        return baseMapper.updateById(userExt) > 0;
+    }
+
+    /**
+     * 更新智育基础分
+     */
+    @Override
+    public Boolean updateIntellectualBaseScore(Long userId, BigDecimal score) {
+        UserExt userExt = baseMapper.selectOne(Wrappers.lambdaQuery(UserExt.class)
+            .eq(UserExt::getUserId, userId));
+        if (userExt == null) {
+            return false;
+        }
+
+        userExt.setScoreIntellectualBase(score);
+        // 重新计算总分
+        validEntityBeforeSave(userExt);
+        return baseMapper.updateById(userExt) > 0;
+    }
+
+    /**
+     * 根据学号获取用户ID
+     */
+    @Override
+    public Long getUserIdByStudentNo(String studentNo) {
+        UserExt userExt = baseMapper.selectOne(Wrappers.lambdaQuery(UserExt.class)
+            .eq(UserExt::getStudentNo, studentNo));
+        return userExt != null ? userExt.getUserId() : null;
     }
 }

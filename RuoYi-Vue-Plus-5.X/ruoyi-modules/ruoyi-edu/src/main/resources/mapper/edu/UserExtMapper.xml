@@ -44,7 +44,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectUserExtVo"/>
         <where>
             ue.del_flag = '0'
-            ${ew.customSqlSegment}
+            ${ew.sqlSegment}
         </where>
     </select>
 
@@ -53,7 +53,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         <include refid="selectUserExtVo"/>
         <where>
             ue.del_flag = '0'
-            ${ew.customSqlSegment}
+            ${ew.sqlSegment}
         </where>
     </select>
 
@@ -67,6 +67,31 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
     <select id="selectUserExtByUserId" resultMap="UserExtResult">
         <include refid="selectUserExtVo"/>
         where ue.user_id = #{userId} and ue.del_flag = '0'
+    </select>
+
+    <!-- 查询学生用户扩展信息列表（排除管理员和教师，用于综测排名） -->
+    <select id="selectStudentUserExtList" resultMap="UserExtResult">
+        select distinct ue.id, ue.user_id, u.user_name,
+               ue.college, ue.major, ue.class_name, ue.student_no, ue.name, ue.job_title,
+               ue.volunteer_required, ue.volunteer_completed,
+               ue.score_moral_base, ue.score_moral_extra,
+               ue.score_intellectual_base, ue.score_intellectual_extra,
+               ue.score_physical_base, ue.score_physical_extra,
+               ue.score_other, ue.score_total, ue.create_time
+        from tb_user_ext ue
+        left join sys_user u on u.user_id = ue.user_id
+        inner join sys_user_role sur on sur.user_id = ue.user_id
+        inner join sys_role sr on sr.role_id = sur.role_id
+        <where>
+            ue.del_flag = '0'
+            and u.del_flag = '0'
+            and sr.del_flag = '0'
+            and sr.role_key = 'student'
+            <if test="ew != null and ew.sqlSegment != null">
+                ${ew.sqlSegment}
+            </if>
+        </where>
+        order by ue.score_total desc
     </select>
 
 </mapper>

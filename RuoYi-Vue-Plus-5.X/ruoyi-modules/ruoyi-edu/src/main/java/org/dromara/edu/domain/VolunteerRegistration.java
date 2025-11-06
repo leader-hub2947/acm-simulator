@@ -1,24 +1,24 @@
 package org.dromara.edu.domain;
 
-import org.dromara.common.tenant.core.TenantEntity;
 import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
-import java.util.Date;
-import com.fasterxml.jackson.annotation.JsonFormat;
+import org.dromara.common.mybatis.core.domain.BaseEntity;
 
 import java.io.Serial;
+import java.math.BigDecimal;
+import java.util.Date;
 
 /**
  * 志愿活动报名对象 tb_volunteer_registration
  *
- * @author Lion Li
- * @date 2025-10-28
+ * @author system
+ * @date 2025-10-31
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("tb_volunteer_registration")
-public class VolunteerRegistration extends TenantEntity {
+public class VolunteerRegistration extends BaseEntity {
 
     @Serial
     private static final long serialVersionUID = 1L;
@@ -28,6 +28,11 @@ public class VolunteerRegistration extends TenantEntity {
      */
     @TableId(value = "id")
     private Long id;
+
+    /**
+     * 租户编号
+     */
+    private String tenantId;
 
     /**
      * 活动ID
@@ -72,7 +77,7 @@ public class VolunteerRegistration extends TenantEntity {
     /**
      * 实际参与时长（小时）
      */
-    private Long actualDuration;
+    private BigDecimal actualDuration;
 
     /**
      * 是否实际参与（0否 1是）
@@ -84,6 +89,5 @@ public class VolunteerRegistration extends TenantEntity {
      */
     @TableLogic
     private String delFlag;
-
 
 }

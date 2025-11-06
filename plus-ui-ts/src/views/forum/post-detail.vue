@@ -92,11 +92,15 @@
 </template>
 
 <script lang="ts" setup name="PostDetail">
+import { ref, reactive, computed, getCurrentInstance, onMounted } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+import type { ComponentInternalInstance } from 'vue';
 import { getForumPost, togglePostLike } from '@/api/forum/post';
 import { listCommentByPostId, addForumComment, delForumComment, toggleCommentLike } from '@/api/forum/comment';
 import type { ForumPostVO } from '@/api/forum/types';
 import type { ForumCommentVO, ForumCommentForm } from '@/api/forum/types';
 import CommentItem from './components/CommentItem.vue';
+import { useUserStore } from '@/store/modules/user';
 
 const route = useRoute();
 const router = useRouter();
@@ -157,7 +161,7 @@ const handleAddComment = async () => {
   }
 
   const commentForm: ForumCommentForm = {
-    postId: Number(route.query.id),
+    postId: route.query.id as any,
     content: commentContent.value,
     parentId: 0
   };
@@ -191,9 +195,9 @@ const submitReply = async () => {
   }
 
   const commentForm: ForumCommentForm = {
-    postId: Number(route.query.id),
+    postId: route.query.id as any,
     content: replyContent.value,
-    parentId: currentReplyComment.value!.id as number,
+    parentId: currentReplyComment.value!.id as any,
     replyToUserId: currentReplyComment.value!.userId
   };
 

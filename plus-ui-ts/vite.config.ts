@@ -29,13 +29,15 @@ export default defineConfig(({ mode, command }) => {
         'localhost',
         '127.0.0.1',
         'h2978a62.natappfree.cc',
-        '.natappfree.cc' // 支持所有 natappfree.cc 的子域名
+        '.natappfree.cc', // 支持所有 natappfree.cc 的子域名
+        '19991089761.gnway.cc',
+        '.gnway.cc' // 支持所有 gnway.cc 的子域名
       ],
-      // HMR 热更新配置 - 通过 natapp 访问时需要配置
+      // HMR 热更新配置 - 通过内网穿透访问时需要配置
       hmr: {
-        protocol: 'wss', // natapp 使用 HTTPS，WebSocket 需要使用 WSS
-        host: 'h2978a62.natappfree.cc',
-        clientPort: 443, // natapp 的 HTTPS 端口
+        protocol: 'wss', // 使用 HTTPS，WebSocket 需要使用 WSS
+        host: '19991089761.gnway.cc',
+        clientPort: 443, // HTTPS 端口
       },
       proxy: {
         [env.VITE_APP_BASE_API]: {
