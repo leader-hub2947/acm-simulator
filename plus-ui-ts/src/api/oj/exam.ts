@@ -159,3 +159,14 @@ export function exportScore(examId: string | number) {
   });
 }
 
+// ==================== 学生考试相关 ====================
+
+// 查询学生的考试列表（包含考试状态和得分）
+export function getStudentExamList(query?: any) {
+  return request({
+    url: '/edu/exam/student/list',
+    method: 'get',
+    params: query
+  });
+}
+

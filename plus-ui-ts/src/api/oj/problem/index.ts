@@ -97,6 +97,18 @@ export const auditProblem = (id: string | number, status: string, auditReason?: 
   });
 };
 
+/**
+ * 申请题目入库（将状态从2改为0）
+ * @param ids 题目ID数组
+ */
+export const applyToSystem = (ids: Array<string | number>) => {
+  return request({
+    url: '/edu/problem/apply',
+    method: 'put',
+    data: ids
+  });
+};
+
 // ==================== 测试用例相关 ====================
 
 /**

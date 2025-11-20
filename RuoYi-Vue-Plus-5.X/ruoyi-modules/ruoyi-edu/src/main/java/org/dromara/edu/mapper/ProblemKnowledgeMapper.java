@@ -1,10 +1,12 @@
 package org.dromara.edu.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 import org.dromara.edu.domain.ProblemKnowledge;
 import org.dromara.edu.domain.vo.KnowledgeTagVo;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 题目知识点关联Mapper接口
@@ -29,6 +31,14 @@ public interface ProblemKnowledgeMapper extends BaseMapper<ProblemKnowledge> {
      * @return 题目ID列表
      */
     List<Long> selectProblemIdsByKnowledgeId(Long knowledgeId);
+
+    /**
+     * 批量查询题目的知识点标签
+     *
+     * @param problemIds 题目ID列表
+     * @return 题目知识点映射列表
+     */
+    List<Map<String, Object>> selectProblemKnowledgeTags(@Param("problemIds") List<Long> problemIds);
 
 }
 

@@ -69,3 +69,24 @@ export function exportStat(query: AssessmentStatQuery) {
   });
 }
 
+/**
+ * 班级统计对象
+ */
+export interface ClassStatVO {
+  className: string;
+  studentCount: number;
+  avgScoreTotal: number;
+  avgScoreMoral: number;
+  avgScoreIntellectual: number;
+  avgScorePhysical: number;
+}
+
+// 查询班级统计数据
+export function getClassStat(className: string): AxiosPromise<ClassStatVO> {
+  return request({
+    url: '/edu/assessment/stat/class',
+    method: 'get',
+    params: { className }
+  });
+}
+

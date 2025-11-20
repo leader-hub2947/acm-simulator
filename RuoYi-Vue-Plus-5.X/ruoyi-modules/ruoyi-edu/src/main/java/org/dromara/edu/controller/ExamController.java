@@ -21,6 +21,7 @@ import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.edu.domain.vo.ExamVo;
 import org.dromara.edu.domain.vo.ExamProblemVo;
 import org.dromara.edu.domain.vo.ExamStudentVo;
+import org.dromara.edu.domain.vo.StudentExamVo;
 import org.dromara.edu.domain.bo.ExamBo;
 import org.dromara.edu.domain.bo.ExamProblemBo;
 import org.dromara.edu.service.IExamService;
@@ -51,6 +52,15 @@ public class ExamController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<ExamVo> list(ExamBo bo, PageQuery pageQuery) {
         return examService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 查询学生的考试列表（包含考试状态和得分）
+     */
+    @GetMapping("/student/list")
+    public TableDataInfo<StudentExamVo> studentExamList(PageQuery pageQuery) {
+        Long userId = LoginHelper.getUserId();
+        return examService.queryStudentExamList(userId, pageQuery);
     }
 
     /**

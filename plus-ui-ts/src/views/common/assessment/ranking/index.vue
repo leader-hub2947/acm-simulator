@@ -19,6 +19,7 @@
         <el-form-item>
           <el-button type="primary" icon="Search" @click="handleQuery">搜索</el-button>
           <el-button icon="Refresh" @click="resetQuery">重置</el-button>
+          <el-button type="warning" icon="Edit" @click="goToMaterialApply">加分材料申报</el-button>
           <el-button type="success" icon="Download" @click="handleExport">导出</el-button>
         </el-form-item>
       </el-form>
@@ -115,9 +116,11 @@
 <script setup lang="ts" name="AssessmentRanking">
 import { getRanking, getPersonalStat, exportStat, type AssessmentStatVO, type AssessmentStatQuery } from '@/api/edu/assessment/stat';
 import { getCurrentInstance, ref, onMounted, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
 import * as echarts from 'echarts';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
+const router = useRouter();
 
 const rankingList = ref<AssessmentStatVO[]>([]);
 const personalStat = ref<AssessmentStatVO | null>(null);
@@ -166,6 +169,10 @@ function resetQuery() {
 
 function handleExport() {
   exportStat(queryParams.value);
+}
+
+function goToMaterialApply() {
+  router.push('/student/assessment');
 }
 
 function initChart() {

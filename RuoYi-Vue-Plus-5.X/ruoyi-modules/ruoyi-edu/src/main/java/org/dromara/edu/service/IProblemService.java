@@ -83,4 +83,12 @@ public interface IProblemService {
      * @return 题目详情
      */
     ProblemVo queryDetailById(Long id);
+
+    /**
+     * 申请题目入库（将状态从2改为0）
+     *
+     * @param ids 题目ID列表
+     * @return 是否申请成功
+     */
+    Boolean applyToSystem(Collection<Long> ids);
 }

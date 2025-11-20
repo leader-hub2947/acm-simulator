@@ -54,7 +54,7 @@ create table tb_problem
     accept_rate   decimal(5, 2) default 0.00     null comment '通过率（百分比）',
     problem_type  char          default '1'      null comment '题目类型（1系统题库 2个人题库）',
     creator_id    bigint                         null comment '创建者ID（教师）',
-    status        char          default '0'      null comment '状态（0待审核 1已通过 2已拒绝）',
+    status        char          default '0'      null comment '状态（0待审核 1已通过 2已拒绝/未发起审核）',
     audit_user_id bigint                         null comment '审核人ID',
     audit_reason  varchar(500)                   null comment '审核意见',
     audit_time    datetime                       null comment '审核时间',
@@ -541,6 +541,22 @@ CREATE TABLE tb_learning_statistics (
     PRIMARY KEY (id),
     UNIQUE KEY uk_user_id (user_id)
 ) ENGINE=InnoDB COMMENT='学习统计表';
+
+-- ----------------------------
+-- 题目收藏表
+-- ----------------------------
+CREATE TABLE tb_problem_favorite (
+    id                      BIGINT(20)      NOT NULL                   COMMENT '收藏ID',
+    tenant_id               VARCHAR(20)     DEFAULT '000000'           COMMENT '租户编号',
+    problem_id              BIGINT(20)      NOT NULL                   COMMENT '题目ID',
+    user_id                 BIGINT(20)      NOT NULL                   COMMENT '用户ID',
+    create_by               BIGINT(20)      DEFAULT NULL               COMMENT '创建者',
+    create_time             DATETIME                                   COMMENT '创建时间',
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_problem_user (problem_id, user_id),
+    KEY idx_user_id (user_id),
+    KEY idx_problem_id (problem_id)
+) ENGINE=InnoDB COMMENT='题目收藏表';
 
 -- ----------------------------
 -- 初始化-主页公告数据（使用现有sys_notice表）

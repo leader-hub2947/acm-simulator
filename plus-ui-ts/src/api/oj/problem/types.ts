@@ -57,6 +57,7 @@ export interface ProblemForm {
   timeLimit?: number;
   memoryLimit?: number;
   problemType?: string;
+  status?: string;  // 题目状态（0待审核 1已通过 2已拒绝/未发起审核）
   remark?: string;
   testCases?: TestCaseForm[];
   knowledgeIds?: number[];  // 关联的知识点ID数组

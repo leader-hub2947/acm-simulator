@@ -131,6 +131,16 @@ public class ProblemServiceImpl implements IProblemService {
     @Override
     public Boolean insertByBo(ProblemBo bo) {
         Problem add = MapstructUtils.convert(bo, Problem.class);
+        
+        // 设置默认值
+        if (add.getCreatorId() == null) {
+            add.setCreatorId(LoginHelper.getUserId());
+        }
+        // 如果状态为空，设置默认状态为2（已拒绝/未发起审核）
+        if (StringUtils.isBlank(add.getStatus())) {
+            add.setStatus("2");
+        }
+        
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -386,6 +396,57 @@ public class ProblemServiceImpl implements IProblemService {
         } catch (Exception e) {
             // 获取用户ID失败（未登录）或其他异常，忽略用户状态填充
             log.debug("填充用户状态失败: {}", e.getMessage());
+        }
+    }
+
+    /**
+     * 申请题目入库（将状态从2改为0）
+     *
+     * @param ids 题目ID列表
+     * @return 是否申请成功
+     */
+    @Override
+    public Boolean applyToSystem(Collection<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return false;
+        }
+
+        try {
+            Long currentUserId = LoginHelper.getUserId();
+            
+            for (Long id : ids) {
+                Problem problem = baseMapper.selectById(id);
+                if (problem == null) {
+                    log.warn("题目不存在: {}", id);
+                    continue;
+                }
+
+                // 检查题目是否属于当前用户
+                if (!currentUserId.equals(problem.getCreatorId())) {
+                    log.warn("用户 {} 尝试申请不属于自己的题目 {}", currentUserId, id);
+                    continue;
+                }
+
+                // 检查题目状态是否为2（已拒绝/未发起审核）
+                if (!"2".equals(problem.getStatus())) {
+                    log.warn("题目 {} 当前状态为 {}，无法申请入库", id, problem.getStatus());
+                    continue;
+                }
+
+                // 将状态改为0（待审核）
+                problem.setStatus("0");
+                problem.setAuditUserId(null);  // 清除之前的审核信息
+                problem.setAuditReason(null);
+                problem.setAuditTime(null);
+                
+                baseMapper.updateById(problem);
+                log.info("题目 {} 已申请入库，状态更新为待审核", id);
+            }
+            
+            return true;
+        } catch (Exception e) {
+            log.error("申请题目入库失败", e);
+            return false;
         }
     }
 }

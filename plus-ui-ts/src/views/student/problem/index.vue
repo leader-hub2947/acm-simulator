@@ -104,6 +104,26 @@
         </div>
       </template>
 
+      <!-- 标签页 -->
+      <el-tabs v-model="activeTab" @tab-change="handleTabChange" class="mb-2">
+        <el-tab-pane label="所有题目" name="all">
+          <template #label>
+            <span>
+              <el-icon><List /></el-icon>
+              所有题目
+            </span>
+          </template>
+        </el-tab-pane>
+        <el-tab-pane label="收藏题目" name="favorite">
+          <template #label>
+            <span>
+              <el-icon><Star /></el-icon>
+              收藏题目
+            </span>
+          </template>
+        </el-tab-pane>
+      </el-tabs>
+
       <el-table
         v-loading="loading"
         :data="problemList"
@@ -190,12 +210,12 @@
         <el-table-column label="操作" align="center" width="120" fixed="right">
           <template #default="scope">
             <el-button
-              type="primary"
+              :type="scope.row.isFavorite ? 'warning' : 'primary'"
               link
-              icon="Position"
-              @click.stop="handlePractice(scope.row)"
+              :icon="scope.row.isFavorite ? StarFilled : Star"
+              @click.stop="handleToggleFavorite(scope.row)"
             >
-              开始练习
+              {{ scope.row.isFavorite ? '已收藏' : '收藏' }}
             </el-button>
           </template>
         </el-table-column>
@@ -218,8 +238,9 @@ import type { ProblemVO, ProblemQuery } from '@/api/oj/problem/types';
 import { getAllKnowledgeTags } from '@/api/oj/knowledgeTag';
 import type { KnowledgeTagVO } from '@/api/oj/knowledgeTag/types';
 import { getUserStatistics, getUserProblemStatus } from '@/api/oj/statistics';
+import { listFavoriteProblem, addFavorite, removeFavorite, batchCheckFavorite } from '@/api/oj/favorite';
 import { useRouter } from 'vue-router';
-import { Document, CircleCheck, Edit, TrendCharts } from '@element-plus/icons-vue';
+import { Document, CircleCheck, Edit, TrendCharts, Star, StarFilled, List } from '@element-plus/icons-vue';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
 const { oj_problem_difficulty } = toRefs<any>(proxy?.useDict('oj_problem_difficulty'));
@@ -228,6 +249,7 @@ const router = useRouter();
 const problemList = ref<ProblemVO[]>([]);
 const loading = ref(true);
 const total = ref(0);
+const activeTab = ref('all'); // 当前激活的标签页
 
 // 知识点标签选项
 const knowledgeTagList = ref<KnowledgeTagVO[]>([]);
@@ -265,12 +287,22 @@ const { queryParams } = toRefs(data);
 const getList = async () => {
   loading.value = true;
   try {
-    const res = await listProblem(queryParams.value);
+    let res;
+    if (activeTab.value === 'favorite') {
+      // 查询收藏题目列表
+      res = await listFavoriteProblem(queryParams.value);
+    } else {
+      // 查询所有题目列表
+      res = await listProblem(queryParams.value);
+    }
     problemList.value = res.rows;
     total.value = res.total;
     
     // 加载用户题目状态
     await loadUserProblemStatus();
+    
+    // 加载收藏状态
+    await loadFavoriteStatus();
   } catch (error) {
     console.error('获取题目列表失败', error);
   } finally {
@@ -313,6 +345,64 @@ const handleQuery = () => {
 const resetQuery = () => {
   queryFormRef.value?.resetFields();
   handleQuery();
+};
+
+/** 加载收藏状态 */
+const loadFavoriteStatus = async () => {
+  if (problemList.value.length === 0) return;
+  
+  try {
+    const problemIds = problemList.value.map((p: any) => p.id);
+    const res = await batchCheckFavorite(problemIds);
+    
+    if (res.data) {
+      problemList.value.forEach((problem: any) => {
+        problem.isFavorite = res.data[problem.id] || false;
+      });
+    }
+  } catch (error) {
+    console.error('加载收藏状态失败', error);
+    // 如果API失败，默认所有题目未收藏
+    problemList.value.forEach((problem: any) => {
+      problem.isFavorite = false;
+    });
+  }
+};
+
+/** 切换收藏状态 */
+const handleToggleFavorite = async (row: any) => {
+  try {
+    if (row.isFavorite) {
+      // 取消收藏
+      await removeFavorite(row.id);
+      proxy?.$modal.msgSuccess('取消收藏成功');
+      row.isFavorite = false;
+      
+      // 如果当前在收藏标签页，从列表中移除该题目
+      if (activeTab.value === 'favorite') {
+        const index = problemList.value.findIndex((p: any) => p.id === row.id);
+        if (index !== -1) {
+          problemList.value.splice(index, 1);
+          total.value--;
+        }
+      }
+    } else {
+      // 添加收藏
+      await addFavorite(row.id);
+      proxy?.$modal.msgSuccess('收藏成功');
+      row.isFavorite = true;
+    }
+  } catch (error) {
+    console.error('操作失败', error);
+    proxy?.$modal.msgError('操作失败，请重试');
+  }
+};
+
+/** 标签页切换 */
+const handleTabChange = (tabName: string) => {
+  activeTab.value = tabName;
+  queryParams.value.pageNum = 1;
+  getList();
 };
 
 /** 跳转到练习页面 */

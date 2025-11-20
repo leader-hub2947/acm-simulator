@@ -1,6 +1,7 @@
 package org.dromara.edu.service;
 
 import org.dromara.edu.domain.vo.ExamVo;
+import org.dromara.edu.domain.vo.StudentExamVo;
 import org.dromara.edu.domain.bo.ExamBo;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.mybatis.core.page.PageQuery;
@@ -65,4 +66,13 @@ public interface IExamService {
      * @return 是否删除成功
      */
     Boolean deleteWithValidByIds(Collection<Long> ids, Boolean isValid);
+
+    /**
+     * 查询学生的考试列表（包含考试状态和得分）
+     *
+     * @param userId    学生用户ID
+     * @param pageQuery 分页参数
+     * @return 学生考试分页列表
+     */
+    TableDataInfo<StudentExamVo> queryStudentExamList(Long userId, PageQuery pageQuery);
 }

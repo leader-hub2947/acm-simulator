@@ -2,6 +2,7 @@ package org.dromara.edu.service.impl;
 
 import cn.hutool.core.bean.BeanUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,7 @@ import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.edu.domain.Exam;
 import org.dromara.edu.domain.bo.ExamBo;
 import org.dromara.edu.domain.vo.ExamVo;
+import org.dromara.edu.domain.vo.StudentExamVo;
 import org.dromara.edu.mapper.ExamMapper;
 import org.dromara.edu.service.IExamService;
 import org.springframework.stereotype.Service;
@@ -156,5 +158,19 @@ public class ExamServiceImpl implements IExamService {
             // 例如：检查是否有学生正在考试等
         }
         return baseMapper.deleteBatchIds(ids) > 0;
+    }
+
+    /**
+     * 查询学生的考试列表（包含考试状态和得分）
+     *
+     * @param userId    学生用户ID
+     * @param pageQuery 分页参数
+     * @return 学生考试分页列表
+     */
+    @Override
+    public TableDataInfo<StudentExamVo> queryStudentExamList(Long userId, PageQuery pageQuery) {
+        Page<StudentExamVo> page = pageQuery.build();
+        IPage<StudentExamVo> result = baseMapper.selectStudentExamList(page, userId);
+        return TableDataInfo.build(result);
     }
 }

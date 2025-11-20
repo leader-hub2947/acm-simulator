@@ -4,4 +4,37 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="org.dromara.edu.mapper.ExamMapper">
 
+    <!-- 查询学生的考试列表 -->
+    <select id="selectStudentExamList" resultType="org.dromara.edu.domain.vo.StudentExamVo">
+        SELECT
+            e.id,
+            e.title,
+            e.description,
+            e.exam_type,
+            e.start_time,
+            e.end_time,
+            e.duration,
+            e.total_score,
+            e.pass_score,
+            e.exam_status,
+            e.is_public,
+            e.allow_view_answer,
+            e.creator_id,
+            e.remark,
+            e.create_time,
+            u.nick_name AS creator_name,
+            es.exam_status AS student_exam_status,
+            es.total_score AS student_score,
+            es.start_time AS student_start_time,
+            es.submit_time AS student_submit_time,
+            (SELECT COUNT(*)
+             FROM tb_exam_problem ep
+             WHERE ep.exam_id = e.id) AS problem_count
+        FROM tb_exam e
+        INNER JOIN tb_exam_student es ON e.id = es.exam_id AND es.user_id = #{userId}
+        LEFT JOIN sys_user u ON e.creator_id = u.user_id
+        WHERE e.del_flag = '0'
+        ORDER BY e.start_time DESC, e.create_time DESC
+    </select>
+
 </mapper>

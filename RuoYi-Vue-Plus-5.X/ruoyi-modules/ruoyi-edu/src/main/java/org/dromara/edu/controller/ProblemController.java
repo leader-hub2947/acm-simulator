@@ -130,4 +130,17 @@ public class ProblemController extends BaseController {
                                   @PathVariable Long id) {
         return R.ok(problemService.queryDetailById(id));
     }
+
+    /**
+     * 申请题目入库（将状态从2改为0）
+     *
+     * @param ids 题目ID数组
+     */
+    @SaCheckPermission("oj:problem:edit")
+    @Log(title = "题目申请入库", businessType = BusinessType.UPDATE)
+    @PutMapping("/apply")
+    public R<Void> applyToSystem(@NotEmpty(message = "题目ID不能为空")
+                                 @RequestBody Long[] ids) {
+        return toAjax(problemService.applyToSystem(List.of(ids)));
+    }
 }

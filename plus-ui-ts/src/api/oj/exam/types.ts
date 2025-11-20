@@ -263,3 +263,38 @@ export interface ExamStudentVO {
   name?: string;
 }
 
+/**
+ * 学生考试列表视图对象
+ */
+export interface StudentExamVO extends ExamVO {
+  /**
+   * 题目数量
+   */
+  problemCount?: number;
+
+  /**
+   * 创建者姓名（出题教师）
+   */
+  creatorName?: string;
+
+  /**
+   * 学生考试状态（0未开始 1进行中 2已提交）
+   */
+  studentExamStatus?: string;
+
+  /**
+   * 学生得分
+   */
+  studentScore?: number;
+
+  /**
+   * 学生开始时间
+   */
+  studentStartTime?: string;
+
+  /**
+   * 学生提交时间
+   */
+  studentSubmitTime?: string;
+}
+
