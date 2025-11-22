@@ -89,39 +89,21 @@
     <!-- 代码编辑区域 -->
     <div class="editor-panel">
       <el-card shadow="hover">
-        <template #header>
-          <div class="editor-header">
-            <el-select
-              v-model="submission.language"
-              placeholder="选择语言"
-              style="width: 120px"
-            >
-              <el-option
-                v-for="item in languageOptions"
-                :key="item.value"
-                :label="item.label"
-                :value="item.value"
-              />
-            </el-select>
-            <div class="editor-actions">
-              <el-button @click="handleReset" icon="Refresh">重置</el-button>
-              <el-button @click="handleSave" :loading="saving" icon="Document">保存</el-button>
-              <el-button type="primary" @click="handleSubmit" :loading="submitting" icon="Position">
-                提交代码
-              </el-button>
-            </div>
-          </div>
-        </template>
-
         <!-- 代码编辑器 -->
         <div class="code-editor-wrapper">
-          <el-input
+          <MonacoEditor
+            ref="monacoEditorRef"
             v-model="submission.code"
-            type="textarea"
-            :rows="20"
-            placeholder="请输入您的代码..."
-            class="code-editor"
-            :autosize="{ minRows: 20, maxRows: 30 }"
+            :language="submission.language"
+            :language-options="languageOptions"
+            :saving="saving"
+            :submitting="submitting"
+            theme="vs"
+            height="600px"
+            @language-change="handleLanguageChange"
+            @reset="handleReset"
+            @save="handleSave"
+            @submit="handleSubmit"
           />
         </div>
 
@@ -198,12 +180,14 @@ import { getPracticeProblemDetail, submitPracticeCode, getSubmissionResult, save
 import { ProblemVO } from '@/api/oj/problem/types';
 import { SubmissionForm, LANGUAGE_OPTIONS, JUDGE_STATUS_MAP } from '@/api/oj/practice/types';
 import SubmissionList from './components/SubmissionList.vue';
+import MonacoEditor from '@/components/MonacoEditor.vue';
 
 const route = useRoute();
 const router = useRouter();
 
 // 使用 ref 获取路由参数（不能在 computed 中使用副作用）
 const problemId = ref<number>(0);
+const monacoEditorRef = ref();
 
 const activeTab = ref('description');
 const problemDetail = ref<ProblemVO>({} as ProblemVO);
@@ -401,6 +385,16 @@ const pollJudgeResult = async (submissionId: number) => {
   poll();
 };
 
+// 语言改变时加载对应语言的最近代码
+const handleLanguageChange = async (newLang: string) => {
+  submission.value.language = newLang;
+  // 清空判题结果
+  judgeResult.value = null;
+  
+  // 加载该语言的最近代码
+  await loadLatestCode();
+};
+
 // 重置代码
 const handleReset = () => {
   submission.value.code = codeTemplates[submission.value.language] || '';
@@ -408,11 +402,11 @@ const handleReset = () => {
 
 // 语言改变时加载对应语言的最近代码
 watch(() => submission.value.language, async (newLang) => {
-  // 清空判题结果
-  judgeResult.value = null;
-  
-  // 加载该语言的最近代码
-  await loadLatestCode();
+  // 注意：这里不需要再处理，因为已经通过handleLanguageChange处理了
+  // 但保留watch以防直接修改submission.value.language的情况
+  if (newLang) {
+    judgeResult.value = null;
+  }
 });
 
 // 获取难度标签
@@ -441,8 +435,19 @@ const getStatusLabel = (status: string) => {
 };
 
 // 获取状态类型
-const getStatusType = (status: string) => {
-  return JUDGE_STATUS_MAP[status]?.type || 'info';
+const getStatusType = (status: string): 'success' | 'warning' | 'info' | 'error' => {
+  const typeMap: Record<string, 'success' | 'warning' | 'info' | 'error'> = {
+    '0': 'info',
+    '1': 'info',
+    '2': 'success',
+    '3': 'error',
+    '4': 'error',
+    '5': 'error',
+    '6': 'error',
+    '7': 'error',
+    '8': 'error'
+  };
+  return typeMap[status] || 'info';
 };
 
 // 初始化
@@ -541,25 +546,8 @@ onMounted(() => {
     }
   }
 
-  .editor-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .editor-actions {
-      display: flex;
-      gap: 10px;
-    }
-  }
-
   .code-editor-wrapper {
-    .code-editor {
-      :deep(textarea) {
-        font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-        font-size: 14px;
-        line-height: 1.5;
-      }
-    }
+    // 编辑器组件自带边框，这里不需要额外样式
   }
 
   .judge-result {

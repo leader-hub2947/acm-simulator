@@ -48,7 +48,6 @@
 
       <el-table v-loading="loading" :data="examList" @selection-change="handleSelectionChange">
         <el-table-column align="center" type="selection" width="55" />
-        <el-table-column v-if="true" align="center" label="考试ID" prop="id" />
         <el-table-column align="center" label="考试标题" prop="title" show-overflow-tooltip width="200" />
         <el-table-column align="center" label="考试类型" prop="examType" width="100">
           <template #default="scope">

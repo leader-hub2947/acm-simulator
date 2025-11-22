@@ -31,7 +31,8 @@ export default defineConfig(({ mode, command }) => {
         'h2978a62.natappfree.cc',
         '.natappfree.cc', // 支持所有 natappfree.cc 的子域名
         '19991089761.gnway.cc',
-        '.gnway.cc' // 支持所有 gnway.cc 的子域名
+        '.gnway.cc', // 支持所有 gnway.cc 的子域名
+        'sj.frp.one', // 支持所有 frp.one 的子域名
       ],
       // HMR 热更新配置 - 通过内网穿透访问时需要配置
       hmr: {
@@ -83,7 +84,8 @@ export default defineConfig(({ mode, command }) => {
         'vue-i18n',
         '@vueup/vue-quill',
         'image-conversion',
-        'element-plus/es/components/**/css'
+        'element-plus/es/components/**/css',
+        'monaco-editor'
       ]
     }
   };

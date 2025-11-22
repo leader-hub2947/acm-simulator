@@ -4,6 +4,10 @@ import 'virtual:uno.css';
 import '@/assets/styles/index.scss';
 import 'element-plus/theme-chalk/dark/css-vars.css';
 
+// Monaco Editor 初始化
+import { initMonacoEditor } from '@/utils/monaco-init';
+initMonacoEditor();
+
 // App、router、store
 import App from './App.vue';
 import store from './store';
