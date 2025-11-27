@@ -441,7 +441,7 @@ const handleCommand = async (command: string, row: VolunteerActivityVO) => {
       await getList();
       break;
     case 'registrations':
-      proxy?.$router.push(`/volunteer/registration?activityId=${row.id}`);
+      proxy?.$router.push(`/admin/volunteer/registration?activityId=${row.id}`);
       break;
   }
 };

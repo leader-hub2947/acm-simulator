@@ -655,7 +655,8 @@ const data = reactive<PageData<ProblemForm, ProblemQuery>>({
     title: undefined,
     difficulty: undefined,
     problemType: '2', // 只查询个人题库
-    status: undefined
+    status: '2', // 只查询已拒绝/未发起审核的题目
+    label: true // 标识为教师，返回该教师的个人题库列表
   },
   rules: {
     title: [{ required: true, message: '题目标题不能为空', trigger: 'blur' }],

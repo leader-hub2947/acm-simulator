@@ -233,8 +233,9 @@ const data = reactive<PageData<any, ProblemQuery>>({
     pageSize: 10,
     title: undefined,
     difficulty: undefined,
-    problemType: '1', // 系统题库
-    status: '0' // 待审核
+    problemType: '2', // 个人题库
+    status: '0', // 待审核
+    label: true //标识为教师
   },
   rules: {}
 });
@@ -277,7 +278,7 @@ const handleWithdraw = async (row: ProblemVO) => {
     await updateProblem({
       ...problemData,
       problemType: '2', // 个人题库
-      status: '0' // 重置状态
+      status: '2' // 已拒绝/未发起审核
     });
     
     proxy?.$modal.msgSuccess('撤回成功');

@@ -105,7 +105,7 @@ public class ProblemBo extends BaseEntity {
     private Long creatorId;
 
     /**
-     * 状态（0待审核 1已通过 2已拒绝）
+     * 状态（0待审核 1已通过 2已拒绝/未发起审核）
      */
     private String status;
 
@@ -134,5 +134,6 @@ public class ProblemBo extends BaseEntity {
      */
     private java.util.List<String> knowledgeTags;
 
-
+    //标识是否是教师用户
+    private Boolean label;
 }

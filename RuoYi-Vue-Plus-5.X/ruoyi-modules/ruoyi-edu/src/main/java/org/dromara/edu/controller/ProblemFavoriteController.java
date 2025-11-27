@@ -1,6 +1,6 @@
 package org.dromara.edu.controller;
 
-import cn.dev33.satoken.annotation.SaCheckRole;
+
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.domain.R;
 import org.dromara.common.log.annotation.Log;

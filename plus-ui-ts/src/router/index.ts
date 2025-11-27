@@ -193,6 +193,19 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: '帖子详情', activeMenu: '/forum' }
       }
     ]
+  },
+  {
+    path: '/admin/volunteer/registration',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/volunteer/registration/index.vue'),
+        name: 'AdminVolunteerRegistration',
+        meta: { title: '报名审核', activeMenu: '/admin/volunteer' }
+      }
+    ]
   }
 ];
 

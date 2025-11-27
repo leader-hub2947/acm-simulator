@@ -73,6 +73,10 @@ public class ProblemServiceImpl implements IProblemService {
     @Override
     public TableDataInfo<ProblemVo> queryPageList(ProblemBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<Problem> lqw = buildQueryWrapper(bo);
+        if (bo.getLabel()!=null && bo.getLabel()){
+            Long userId = LoginHelper.getUserId();
+            lqw.eq(bo.getLabel(), Problem::getCreatorId, userId);
+        }
         Page<ProblemVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
         // 填充知识点标签
         fillKnowledgeTags(result.getRecords());
@@ -131,7 +135,7 @@ public class ProblemServiceImpl implements IProblemService {
     @Override
     public Boolean insertByBo(ProblemBo bo) {
         Problem add = MapstructUtils.convert(bo, Problem.class);
-        
+
         // 设置默认值
         if (add.getCreatorId() == null) {
             add.setCreatorId(LoginHelper.getUserId());
@@ -140,7 +144,7 @@ public class ProblemServiceImpl implements IProblemService {
         if (StringUtils.isBlank(add.getStatus())) {
             add.setStatus("2");
         }
-        
+
         validEntityBeforeSave(add);
         boolean flag = baseMapper.insert(add) > 0;
         if (flag) {
@@ -413,7 +417,7 @@ public class ProblemServiceImpl implements IProblemService {
 
         try {
             Long currentUserId = LoginHelper.getUserId();
-            
+
             for (Long id : ids) {
                 Problem problem = baseMapper.selectById(id);
                 if (problem == null) {
@@ -438,11 +442,11 @@ public class ProblemServiceImpl implements IProblemService {
                 problem.setAuditUserId(null);  // 清除之前的审核信息
                 problem.setAuditReason(null);
                 problem.setAuditTime(null);
-                
+
                 baseMapper.updateById(problem);
                 log.info("题目 {} 已申请入库，状态更新为待审核", id);
             }
-            
+
             return true;
         } catch (Exception e) {
             log.error("申请题目入库失败", e);
