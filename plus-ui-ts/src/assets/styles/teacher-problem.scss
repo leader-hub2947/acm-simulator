@@ -1,0 +1,988 @@
+// 教师题库管理页面样式 - 现代化高级设计
+@use './variables.module.scss' as *;
+
+// ========== CSS变量定义 ==========
+:root {
+  // 主题色彩
+  --teacher-primary: #667eea;
+  --teacher-secondary: #764ba2;
+  --teacher-success: #67c23a;
+  --teacher-warning: #e6a23c;
+  --teacher-danger: #f56c6c;
+  --teacher-info: #409eff;
+  
+  // 渐变色
+  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-success: linear-gradient(135deg, #67c23a 0%, #5daf34 100%);
+  --gradient-warning: linear-gradient(135deg, #e6a23c 0%, #cf9236 100%);
+  --gradient-danger: linear-gradient(135deg, #f56c6c 0%, #dd6161 100%);
+  
+  // 阴影效果
+  --shadow-light: 0 2px 12px rgba(0, 0, 0, 0.06);
+  --shadow-medium: 0 4px 20px rgba(0, 0, 0, 0.08);
+  --shadow-heavy: 0 8px 30px rgba(0, 0, 0, 0.12);
+  --shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.15);
+  
+  // 边框圆角
+  --radius-small: 6px;
+  --radius-medium: 8px;
+  --radius-large: 12px;
+  --radius-xl: 16px;
+  
+  // 动画曲线
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-bounce: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+// ========== 主容器样式 ==========
+.teacher-problem-container {
+  padding: 20px 24px;
+  background: linear-gradient(135deg, var(--el-bg-color) 0%, var(--el-fill-color-light) 100%);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+
+  &::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(circle at 20% 80%, rgba(64, 158, 255, 0.03) 0%, transparent 50%),
+      radial-gradient(circle at 80% 20%, rgba(103, 194, 58, 0.03) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(230, 162, 60, 0.02) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+    animation: backgroundFloat 20s ease-in-out infinite;
+  }
+  
+  // 页面加载动画
+  &.page-enter {
+    .animate-item {
+      opacity: 0;
+      transform: translateY(30px);
+      animation: slideInUp 0.6s var(--ease-out-quart) forwards;
+      
+      &:nth-child(1) { animation-delay: 0.1s; }
+      &:nth-child(2) { animation-delay: 0.2s; }
+      &:nth-child(3) { animation-delay: 0.3s; }
+      &:nth-child(4) { animation-delay: 0.4s; }
+    }
+  }
+}
+
+// ========== 搜索区样式 ==========
+.search-card {
+  margin-bottom: 16px;
+  
+  .el-card {
+    position: relative;
+    z-index: 1;
+    border-radius: 12px;
+    border: none;
+    background: var(--el-bg-color-overlay);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    
+    &:hover {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .el-card__body {
+      padding: 20px;
+      
+      .el-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: flex-end;
+        
+        .el-form-item {
+          margin-bottom: 0;
+          flex: 1;
+          min-width: 200px;
+          
+          .el-input,
+          .el-select {
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            &:hover {
+              border-color: var(--el-color-primary);
+              box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
+            }
+            
+            &:focus-within {
+              border-color: var(--el-color-primary);
+              box-shadow: 0 2px 12px rgba(64, 158, 255, 0.15);
+            }
+          }
+        }
+        
+        .el-button {
+          border-radius: 8px;
+          font-weight: 500;
+          padding: 10px 24px;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          
+          &:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+          }
+          
+          &.el-button--primary {
+            background: linear-gradient(135deg, var(--el-color-primary) 0%, #1890ff 100%);
+            border: none;
+            
+            &:hover {
+              background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
+            }
+          }
+          
+          &.el-button--default {
+            border-radius: 8px;
+            border: 1px solid var(--el-border-color-lighter);
+            
+            &:hover {
+              background-color: var(--el-fill-color-light);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// ========== 标签导航栏样式 ==========
+.tab-navigation {
+  margin-bottom: 20px;
+  z-index: 1;
+  position: relative;
+  
+  .el-card {
+    border-radius: 12px;
+    border: none;
+    background: var(--el-bg-color-overlay);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    padding: 16px 20px;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .el-radio-group {
+      display: flex;
+      gap: 12px;
+      
+      .el-radio-button {
+        flex: 1;
+        min-width: 120px;
+        
+        .el-radio-button__inner {
+          border-radius: 8px;
+          border: 1px solid var(--el-border-color-lighter);
+          padding: 12px 20px;
+          font-weight: 500;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          width: 100%;
+          
+          .el-icon {
+            font-size: 16px;
+          }
+        }
+        
+        &:hover .el-radio-button__inner {
+          color: var(--el-color-primary);
+          border-color: var(--el-color-primary);
+          background-color: var(--el-fill-color-light);
+        }
+        
+        &.is-active .el-radio-button__inner {
+          background: linear-gradient(135deg, var(--el-color-primary) 0%, #1890ff 100%);
+          color: #ffffff;
+          border-color: var(--el-color-primary);
+          box-shadow: 0 4px 12px rgba(64, 158, 255, 0.3);
+        }
+      }
+    }
+  }
+}
+
+// ========== 卡片通用样式 ==========
+.problem-card {
+  .el-card {
+    border-radius: 12px;
+    border: none;
+    background: var(--el-bg-color-overlay);
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    position: relative;
+    z-index: 1;
+    
+    &:hover {
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      transform: translateY(-4px);
+    }
+    
+    .el-card__header {
+      border-bottom: 2px solid var(--el-border-color-lighter);
+      padding: 20px;
+      background: linear-gradient(135deg, transparent 0%, rgba(64, 158, 255, 0.02) 100%);
+      
+      .card-title {
+        font-weight: 600;
+        font-size: 16px;
+        color: var(--el-text-color-primary);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+    
+    .el-card__body {
+      padding: 20px;
+    }
+  }
+}
+
+// ========== 按钮组样式 ==========
+.button-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  
+  .el-button {
+    border-radius: 8px;
+    font-weight: 500;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    }
+    
+    &.el-button--primary {
+      background: linear-gradient(135deg, var(--el-color-primary) 0%, #1890ff 100%);
+      border: none;
+      
+      &:hover {
+        background: linear-gradient(135deg, #40a9ff 0%, #1890ff 100%);
+      }
+    }
+    
+    &.el-button--success {
+      background: linear-gradient(135deg, var(--el-color-success) 0%, #67c23a 100%);
+      border: none;
+      
+      &:hover {
+        background: linear-gradient(135deg, #85ce61 0%, #67c23a 100%);
+      }
+    }
+    
+    &.el-button--warning {
+      background: linear-gradient(135deg, var(--el-color-warning) 0%, #e6a23c 100%);
+      border: none;
+      
+      &:hover {
+        background: linear-gradient(135deg, #ebb563 0%, #e6a23c 100%);
+      }
+    }
+    
+    &.el-button--danger {
+      background: linear-gradient(135deg, var(--el-color-danger) 0%, #f56c6c 100%);
+      border: none;
+      
+      &:hover {
+        background: linear-gradient(135deg, #f78989 0%, #f56c6c 100%);
+      }
+    }
+    
+    &.is-disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+      
+      &:hover {
+        transform: none;
+      }
+    }
+  }
+}
+
+// ========== 表格样式优化 ==========
+.problem-table {
+  .el-table {
+    --el-table-border-color: var(--el-border-color-lighter);
+    --el-table-header-bg-color: var(--el-fill-color-light);
+    --el-table-header-text-color: var(--el-text-color-primary);
+    --el-table-row-hover-bg-color: var(--el-fill-color-light);
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: inset 0 0 0 1px var(--el-border-color-lighter);
+    
+    .el-table__header {
+      background: linear-gradient(135deg, var(--el-fill-color-light) 0%, var(--el-fill-color-lighter) 100%);
+      
+      th {
+        font-weight: 600;
+        color: var(--el-text-color-primary);
+        border-bottom: 2px solid var(--el-border-color-lighter);
+        
+        .el-checkbox {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+        }
+      }
+    }
+    
+    .el-table__body {
+      tr {
+        transition: all 0.3s ease;
+        
+        &:hover {
+          background-color: var(--el-fill-color-light);
+          
+          td {
+            background-color: transparent;
+          }
+        }
+        
+        td {
+          border-bottom: 1px solid var(--el-border-color-lighter);
+          padding: 14px 0;
+          
+          .el-link {
+            transition: all 0.3s ease;
+            
+            &:hover {
+              transform: translateX(2px);
+              color: var(--el-color-primary-light-1);
+            }
+          }
+        }
+      }
+    }
+    
+    // 标签样式
+    .el-tag {
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 12px;
+      border: none;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+// ========== 进度条美化 ==========
+.progress-wrapper {
+  .el-progress {
+    .el-progress__bar {
+      border-radius: 8px;
+      box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.1);
+      
+      .el-progress__inner {
+        border-radius: 8px;
+        background: linear-gradient(90deg, var(--el-color-primary) 0%, var(--el-color-success) 100%);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.4s ease;
+      }
+    }
+  }
+}
+
+// ========== 对话框样式 ==========
+.problem-dialog {
+  :deep(.el-dialog) {
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+    
+    .el-dialog__header {
+      border-bottom: 2px solid var(--el-border-color-lighter);
+      padding: 20px;
+      background: linear-gradient(135deg, transparent 0%, rgba(64, 158, 255, 0.02) 100%);
+      
+      .el-dialog__title {
+        font-weight: 600;
+        font-size: 16px;
+        color: var(--el-text-color-primary);
+      }
+      
+      .el-dialog__close {
+        color: var(--el-text-color-secondary);
+        transition: all 0.3s ease;
+        
+        &:hover {
+          color: var(--el-color-danger);
+          transform: rotate(90deg);
+        }
+      }
+    }
+    
+    .el-dialog__body {
+      padding: 20px;
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+    }
+    
+    .el-dialog__footer {
+      border-top: 1px solid var(--el-border-color-lighter);
+      padding: 16px 20px;
+      background: var(--el-fill-color-light);
+      
+      .dialog-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+      }
+    }
+  }
+}
+
+// ========== 表单样式优化 ==========
+.problem-form {
+  .el-form-item {
+    margin-bottom: 16px;
+    
+    .el-form-item__label {
+      font-weight: 500;
+      color: var(--el-text-color-primary);
+    }
+    
+    .el-input,
+    .el-input-number,
+    .el-select,
+    .el-textarea {
+      border-radius: 8px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      
+      &:hover {
+        border-color: var(--el-color-primary);
+        box-shadow: 0 2px 8px rgba(64, 158, 255, 0.1);
+      }
+      
+      &:focus-within {
+        border-color: var(--el-color-primary);
+        box-shadow: 0 2px 12px rgba(64, 158, 255, 0.15);
+      }
+    }
+  }
+  
+  .el-descriptions {
+    border-radius: 8px;
+    overflow: hidden;
+    
+    .el-descriptions__header {
+      background: linear-gradient(135deg, var(--el-fill-color-light) 0%, var(--el-fill-color-lighter) 100%);
+    }
+    
+    .el-descriptions-item {
+      padding: 12px 16px;
+      
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+}
+
+// ========== 提示框美化 ==========
+.alert-box {
+  .el-alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.3s ease;
+    
+    &:hover {
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    &.el-alert--info {
+      background-color: var(--el-color-info-light-9);
+      color: var(--el-color-info-dark-2);
+      
+      .el-alert__title {
+        font-weight: 600;
+      }
+    }
+    
+    &.el-alert--warning {
+      background-color: var(--el-color-warning-light-9);
+      color: var(--el-color-warning-dark-2);
+    }
+    
+    &.el-alert--success {
+      background-color: var(--el-color-success-light-9);
+      color: var(--el-color-success-dark-2);
+    }
+    
+    &.el-alert--error {
+      background-color: var(--el-color-danger-light-9);
+      color: var(--el-color-danger-dark-2);
+    }
+  }
+}
+
+// ========== 分页样式优化 ==========
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 20px;
+  padding: 16px;
+  background: var(--el-fill-color-light);
+  border-radius: 8px;
+  
+  .el-pagination {
+    .el-pager {
+      li {
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          color: var(--el-color-primary);
+          background-color: var(--el-fill-color-light);
+        }
+        
+        &.active {
+          color: #ffffff;
+          background: linear-gradient(135deg, var(--el-color-primary) 0%, #1890ff 100%);
+          border-radius: 6px;
+        }
+      }
+    }
+    
+    .el-icon {
+      transition: all 0.3s ease;
+    }
+  }
+}
+
+// ========== Tooltip美化 ==========
+.el-tooltip {
+  :deep(.el-popper) {
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+    
+    &[data-popper-placement^='top'] {
+      padding: 8px 0;
+    }
+    
+    .popper__arrow {
+      &::before {
+        border-top-color: var(--el-bg-color);
+      }
+    }
+  }
+}
+
+// ========== 标签样式优化 ==========
+.status-tags {
+  .el-tag {
+    border-radius: 6px;
+    border: none;
+    font-weight: 500;
+    font-size: 12px;
+    padding: 6px 14px;
+    transition: all 0.3s ease;
+    
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+    
+    &.is-success {
+      background-color: var(--el-color-success-light-9);
+      color: var(--el-color-success);
+    }
+    
+    &.is-warning {
+      background-color: var(--el-color-warning-light-9);
+      color: var(--el-color-warning);
+    }
+    
+    &.is-danger {
+      background-color: var(--el-color-danger-light-9);
+      color: var(--el-color-danger);
+    }
+    
+    &.is-info {
+      background-color: var(--el-color-info-light-9);
+      color: var(--el-color-info);
+    }
+  }
+}
+
+// ========== 空状态样式 ==========
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: var(--el-text-color-secondary);
+  
+  .empty-icon {
+    font-size: 48px;
+    color: var(--el-text-color-disabled);
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+  
+  .empty-text {
+    font-size: 14px;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+// ========== 响应式设计 ==========
+@media (max-width: 768px) {
+  .teacher-problem-container {
+    padding: 12px 16px;
+  }
+  
+  .tab-navigation {
+    .el-card {
+      .el-radio-group {
+        flex-direction: column;
+        
+        .el-radio-button {
+          width: 100%;
+        }
+      }
+    }
+  }
+  
+  .search-card {
+    .el-card {
+      .el-card__body {
+        .el-form {
+          flex-direction: column;
+          
+          .el-form-item {
+            width: 100%;
+            
+            .el-input,
+            .el-select {
+              width: 100%;
+            }
+          }
+          
+          .el-button {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
+  
+  .button-group {
+    flex-direction: column;
+    
+    .el-button {
+      width: 100%;
+    }
+  }
+}
+
+// ========== 深色主题支持 ==========
+html.dark {
+  .teacher-problem-container {
+    background: linear-gradient(135deg, var(--el-bg-color) 0%, var(--el-fill-color-dark) 100%);
+  }
+  
+  .search-card,
+  .tab-navigation,
+  .problem-card {
+    .el-card {
+      background-color: var(--el-bg-color-overlay);
+      border-color: var(--el-border-color-darker);
+    }
+  }
+  
+  .problem-table {
+    .el-table {
+      --el-table-border-color: var(--el-border-color-darker);
+      --el-table-header-bg-color: var(--el-fill-color-darker);
+      --el-table-row-hover-bg-color: var(--el-fill-color-dark);
+    }
+  }
+}
+
+// ========== 高级动画效果 ==========
+@keyframes backgroundFloat {
+  0%, 100% { 
+    transform: translateY(0px) rotate(0deg); 
+    opacity: 1;
+  }
+  33% { 
+    transform: translateY(-10px) rotate(1deg); 
+    opacity: 0.8;
+  }
+  66% { 
+    transform: translateY(5px) rotate(-1deg); 
+    opacity: 0.9;
+  }
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes fadeInScale {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.05); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+  20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+@keyframes bounce {
+  0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+  40%, 43% { transform: translateY(-8px); }
+  70% { transform: translateY(-4px); }
+  90% { transform: translateY(-2px); }
+}
+
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 5px rgba(64, 158, 255, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(64, 158, 255, 0.6); }
+}
+
+// ========== 交互动画类 ==========
+.animate-slide-up {
+  animation: slideInUp 0.6s var(--ease-out-quart);
+}
+
+.animate-slide-left {
+  animation: slideInLeft 0.6s var(--ease-out-quart);
+}
+
+.animate-slide-right {
+  animation: slideInRight 0.6s var(--ease-out-quart);
+}
+
+.animate-fade-scale {
+  animation: fadeInScale 0.4s var(--ease-out-quart);
+}
+
+.animate-pulse {
+  animation: pulse 2s infinite;
+}
+
+.animate-shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+.animate-bounce {
+  animation: bounce 1s ease-in-out;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite;
+}
+
+// ========== 悬停效果增强 ==========
+.hover-lift {
+  transition: all 0.3s var(--ease-out-quart);
+  
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-hover);
+  }
+}
+
+.hover-scale {
+  transition: all 0.3s var(--ease-out-quart);
+  
+  &:hover {
+    transform: scale(1.02);
+  }
+}
+
+.hover-glow {
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 0 20px rgba(64, 158, 255, 0.3);
+  }
+}
+
+.hover-rotate {
+  transition: all 0.3s var(--ease-out-quart);
+  
+  &:hover {
+    transform: rotate(5deg);
+  }
+}
+
+// ========== 加载动画 ==========
+.loading-shimmer {
+  background: linear-gradient(90deg, 
+    rgba(255, 255, 255, 0) 0%, 
+    rgba(255, 255, 255, 0.2) 20%, 
+    rgba(255, 255, 255, 0.5) 60%, 
+    rgba(255, 255, 255, 0)
+  );
+  background-size: 200px 100%;
+  background-repeat: no-repeat;
+  animation: shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200px 0; }
+  100% { background-position: calc(200px + 100%) 0; }
+}
+
+// ========== 状态指示器 ==========
+.status-indicator {
+  position: relative;
+  
+  &::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--el-color-success);
+    animation: pulse 2s infinite;
+  }
+  
+  &.warning::before {
+    background: var(--el-color-warning);
+  }
+  
+  &.danger::before {
+    background: var(--el-color-danger);
+  }
+}
+
+// ========== 进度指示器 ==========
+.progress-ring {
+  width: 40px;
+  height: 40px;
+  
+  circle {
+    fill: none;
+    stroke: var(--el-color-primary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 126;
+    stroke-dashoffset: 126;
+    animation: progressRing 2s ease-in-out forwards;
+  }
+}
+
+@keyframes progressRing {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+// ========== 工具提示增强 ==========
+.enhanced-tooltip {
+  .el-tooltip__popper {
+    background: rgba(0, 0, 0, 0.9);
+    backdrop-filter: blur(10px);
+    border-radius: var(--radius-medium);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow-heavy);
+    
+    .el-tooltip__arrow::before {
+      background: rgba(0, 0, 0, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+  }
+}
+
+// ========== 打印样式 ==========
+@media print {
+  .teacher-problem-container {
+    background: #ffffff;
+    
+    &::before {
+      display: none;
+    }
+  }
+  
+  .search-card,
+  .tab-navigation {
+    display: none;
+  }
+  
+  .el-card {
+    box-shadow: none;
+    border: 1px solid #ddd;
+  }
+  
+  .el-button,
+  .el-icon-close {
+    display: none;
+  }
+  
+  // 隐藏所有动画
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

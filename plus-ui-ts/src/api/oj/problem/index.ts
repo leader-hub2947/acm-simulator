@@ -191,3 +191,63 @@ export const batchSaveTestCase = (problemId: string | number, testCases: TestCas
   });
 };
 
+// ==================== 收藏相关 ====================
+
+/**
+ * 获取用户收藏的题目列表
+ * @param query
+ */
+export const listCollectedProblems = (query: ProblemQuery): AxiosPromise<ProblemVO[]> => {
+  return request({
+    url: '/edu/favorite/list',
+    method: 'get',
+    params: query
+  });
+};
+
+/**
+ * 收藏题目
+ * @param problemId 题目ID
+ */
+export const collectProblem = (problemId: string | number) => {
+  return request({
+    url: '/edu/favorite',
+    method: 'post',
+    data: { problemId }
+  });
+};
+
+/**
+ * 取消收藏题目
+ * @param problemId 题目ID
+ */
+export const uncollectProblem = (problemId: string | number) => {
+  return request({
+    url: '/edu/favorite/' + problemId,
+    method: 'delete'
+  });
+};
+
+/**
+ * 检查题目是否已收藏
+ * @param problemId 题目ID
+ */
+export const checkFavorite = (problemId: string | number): AxiosPromise<boolean> => {
+  return request({
+    url: '/edu/favorite/check/' + problemId,
+    method: 'get'
+  });
+};
+
+/**
+ * 批量查询题目收藏状态
+ * @param problemIds 题目ID数组
+ */
+export const batchCheckFavorite = (problemIds: (string | number)[]): AxiosPromise<Record<string, boolean>> => {
+  return request({
+    url: '/edu/favorite/batchCheck',
+    method: 'post',
+    data: { problemIds }
+  });
+};
+

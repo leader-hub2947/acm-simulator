@@ -34,17 +34,16 @@ export default defineConfig(({ mode, command }) => {
         '.gnway.cc', // 支持所有 gnway.cc 的子域名
         'sj.frp.one', // 支持所有 frp.one 的子域名
       ],
-      // HMR 热更新配置 - 通过内网穿透访问时需要配置
+      // HMR 热更新配置 - 优化 WebSocket 连接
       hmr: {
-        protocol: 'wss', // 使用 HTTPS，WebSocket 需要使用 WSS
-        host: '19991089761.gnway.cc',
-        clientPort: 443, // HTTPS 端口
+        overlay: false, // 禁用错误覆盖层，减少 WebSocket 负担
       },
       proxy: {
         [env.VITE_APP_BASE_API]: {
           target: 'http://localhost:8080',
           changeOrigin: true,
           ws: true,
+          timeout: 30000, // 增加超时时间
           rewrite: (path) => path.replace(new RegExp('^' + env.VITE_APP_BASE_API), '')
         }
       }

@@ -1,24 +1,98 @@
 <template>
   <div>
     <!-- 题目列表 -->
-    <el-card shadow="hover">
+    <el-card shadow="hover" class="system-problem-card">
       <template #header>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: bold; font-size: 16px;">系统题库</span>
-          <el-tag type="info" size="small">
+        <div class="card-header">
+          <div class="header-left">
+            <div class="header-title">
+              <el-icon class="title-icon"><List /></el-icon>
+              <span class="title-text">系统题库</span>
+              <el-tag type="success" size="small" class="count-tag">
             共 {{ total }} 道题目
           </el-tag>
+            </div>
+            <p class="header-desc">浏览官方认证的高质量题目，支持在线练习</p>
+          </div>
+          <div class="header-actions">
+            <el-tooltip content="刷新数据" placement="top">
+              <el-button type="text" icon="Refresh" @click="getList" class="action-btn" />
+            </el-tooltip>
+            <el-tooltip content="切换视图" placement="top">
+              <el-button 
+                type="text" 
+                :icon="viewMode === 'table' ? 'Grid' : 'List'" 
+                @click="toggleViewMode" 
+                class="action-btn" 
+              />
+            </el-tooltip>
+          </div>
+        </div>
+        
+        <div class="filter-toolbar">
+          <div class="filter-left">
+            <el-select 
+              v-model="filterDifficulty" 
+              placeholder="筛选难度" 
+              clearable 
+              size="small"
+              @change="handleFilterChange"
+              class="filter-select"
+            >
+              <el-option label="全部难度" value="" />
+              <el-option
+                v-for="dict in oj_problem_difficulty"
+                :key="dict.value"
+                :label="dict.label"
+                :value="dict.value"
+              />
+            </el-select>
+            
+            <el-select 
+              v-model="filterTag" 
+              placeholder="筛选知识点" 
+              clearable 
+              size="small"
+              @change="handleFilterChange"
+              class="filter-select"
+            >
+              <el-option label="全部知识点" value="" />
+              <el-option
+                v-for="tag in knowledgeTagOptions"
+                :key="tag"
+                :label="tag"
+                :value="tag"
+              />
+            </el-select>
+          </div>
+          
+          <div class="filter-right">
+            <el-button-group class="view-toggle">
+              <el-button 
+                :type="viewMode === 'table' ? 'primary' : ''" 
+                icon="List" 
+                @click="viewMode = 'table'"
+                size="small"
+              />
+              <el-button 
+                :type="viewMode === 'grid' ? 'primary' : ''" 
+                icon="Grid" 
+                @click="viewMode = 'grid'"
+                size="small"
+              />
+            </el-button-group>
+          </div>
         </div>
       </template>
 
+      <!-- 表格视图 -->
+      <div v-if="viewMode === 'table'" class="table-view">
       <el-table
         v-loading="loading"
         :data="problemList"
-        border
-        stripe
-        highlight-current-row
+          class="enhanced-table"
         @row-click="handlePractice"
-        style="cursor: pointer;"
+          :row-class-name="getRowClassName"
       >
         <el-table-column label="题号" align="center" width="100">
           <template #default="scope">
@@ -93,6 +167,94 @@
           </template>
         </el-table-column>
       </el-table>
+      </div>
+
+      <!-- 网格视图 -->
+      <div v-else class="grid-view">
+        <div v-loading="loading" class="problem-grid">
+          <div 
+            v-for="problem in problemList" 
+            :key="problem.id" 
+            class="problem-card-item"
+            @click="handlePractice(problem)"
+          >
+            <div class="card-header">
+              <div class="problem-id">#{{ problem.id }}</div>
+              <div class="difficulty-badge">
+                <dict-tag :options="oj_problem_difficulty" :value="problem.difficulty" />
+              </div>
+            </div>
+            
+            <div class="card-content">
+              <h3 class="problem-title" :title="problem.title">{{ problem.title }}</h3>
+              
+              <div class="problem-meta">
+                <div class="meta-item" v-if="problem.knowledgeTags && problem.knowledgeTags.length > 0">
+                  <el-icon><Collection /></el-icon>
+                  <div class="tags-wrapper">
+                    <el-tag
+                      v-for="(tag, index) in problem.knowledgeTags.slice(0, 2)"
+                      :key="index"
+                      size="small"
+                      class="knowledge-tag"
+                    >
+                      {{ tag }}
+                    </el-tag>
+                    <span v-if="problem.knowledgeTags.length > 2" class="more-tags">
+                      +{{ problem.knowledgeTags.length - 2 }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="problem-stats">
+                <div class="stat-row">
+                  <div class="stat-item">
+                    <span class="stat-label">通过率</span>
+                    <div class="progress-wrapper">
+                      <el-progress
+                        :percentage="problem.acceptRate || 0"
+                        :stroke-width="6"
+                        :show-text="false"
+                        :color="getProgressColor(problem.acceptRate)"
+                      />
+                      <span class="progress-text">{{ problem.acceptRate || 0 }}%</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="stat-row">
+                  <div class="stat-item">
+                    <span class="stat-label">提交数</span>
+                    <span class="stat-value">{{ problem.submitCount || 0 }}</span>
+                  </div>
+                  <div class="stat-item">
+                    <span class="stat-label">通过数</span>
+                    <span class="stat-value success">{{ problem.acceptCount || 0 }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-actions">
+              <el-button type="primary" size="small" @click.stop="handlePractice(problem)" class="practice-btn">
+                <el-icon><CaretRight /></el-icon>
+                开始练习
+              </el-button>
+              <el-button size="small" @click.stop="handleDetail(problem)" class="detail-btn">
+                查看详情
+              </el-button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 空状态 -->
+        <div v-if="!loading && problemList.length === 0" class="empty-state">
+          <el-icon class="empty-icon"><Search /></el-icon>
+          <p class="empty-text">没有找到符合条件的题目</p>
+          <el-button type="primary" @click="resetFilters">清除筛选条件</el-button>
+        </div>
+      </div>
 
       <pagination
         v-show="total > 0"
@@ -100,6 +262,7 @@
         v-model:limit="queryParams.pageSize"
         :total="total"
         @pagination="getList"
+        class="pagination-wrapper"
       />
     </el-card>
 
@@ -162,7 +325,7 @@
       <el-table 
         :data="detailData.testCases?.filter((tc: any) => tc.isSample === '1')" 
         border 
-        style="width: 100%"
+        :style="{ width: '100%' }"
       >
         <el-table-column label="序号" type="index" width="60" align="center" />
         <el-table-column label="输入数据" prop="inputData" :show-overflow-tooltip="true">
@@ -188,11 +351,26 @@
 </template>
 
 <script setup lang="ts">
+import { ref, reactive, computed, watch, onMounted, getCurrentInstance, toRefs } from 'vue';
+import { useRouter } from 'vue-router';
+import type { ComponentInternalInstance } from 'vue';
 import { listProblem, getProblemDetail } from '@/api/oj/problem';
 import type { ProblemVO, ProblemQuery } from '@/api/oj/problem/types';
 import { getAllKnowledgeTags } from '@/api/oj/knowledgeTag';
 import type { KnowledgeTagVO } from '@/api/oj/knowledgeTag/types';
-import { useRouter } from 'vue-router';
+import { List, Collection, CaretRight, Search, Grid } from '@element-plus/icons-vue';
+
+// 类型定义
+interface DialogOption {
+  visible: boolean;
+  title?: string;
+}
+
+interface PageData<T, Q> {
+  form: T;
+  queryParams: Q;
+  rules: any;
+}
 
 // 接收父组件传递的搜索参数
 const props = defineProps<{
@@ -204,16 +382,26 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'update:showSearch', value: boolean): void;
+  (e: 'update:count', value: number): void;
 }>();
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
-const { oj_problem_difficulty } = toRefs<any>(proxy?.useDict('oj_problem_difficulty'));
 const router = useRouter();
+
+// 安全地获取字典数据
+const oj_problem_difficulty = computed(() => {
+  return proxy?.useDict('oj_problem_difficulty')?.oj_problem_difficulty || [];
+});
 
 const problemList = ref<ProblemVO[]>([]);
 const loading = ref(true);
 const showSearch = ref(true);
 const total = ref(0);
+
+// 新增状态
+const viewMode = ref<'table' | 'grid'>('table');
+const filterDifficulty = ref('');
+const filterTag = ref('');
 
 // 监听 showSearch 变化，通知父组件
 watch(showSearch, (val) => {
@@ -223,7 +411,7 @@ watch(showSearch, (val) => {
 // 知识点标签选项
 const knowledgeTagList = ref<KnowledgeTagVO[]>([]);
 const knowledgeTagOptions = computed(() =>
-  knowledgeTagList.value.map(tag => tag.tagName)
+  knowledgeTagList.value?.map(tag => tag?.tagName).filter(Boolean) || []
 );
 
 const detailDialog = reactive<DialogOption>({
@@ -252,17 +440,23 @@ const detailData = ref<ProblemVO>({} as ProblemVO);
 const getList = async () => {
   loading.value = true;
   try {
-    // 合并父组件传递的搜索参数
+    // 合并父组件传递的搜索参数和筛选条件
     const params = {
       ...queryParams.value,
       title: props.searchParams.title,
-      difficulty: props.searchParams.difficulty
+      difficulty: props.searchParams.difficulty ? Number(props.searchParams.difficulty) : 
+                  filterDifficulty.value ? Number(filterDifficulty.value) : undefined,
+      knowledgeTag: filterTag.value || undefined
     };
     const res = await listProblem(params);
     problemList.value = res.rows;
     total.value = res.total;
+    
+    // 通知父组件更新计数
+    emit('update:count', total.value);
   } catch (error) {
     console.error('获取题目列表失败', error);
+    proxy?.$modal.msgError('获取题目列表失败');
   } finally {
     loading.value = false;
   }
@@ -299,9 +493,501 @@ const loadKnowledgeTags = async () => {
   }
 };
 
+/** 切换视图模式 */
+const toggleViewMode = () => {
+  viewMode.value = viewMode.value === 'table' ? 'grid' : 'table';
+  proxy?.$modal.msgSuccess(`已切换到${viewMode.value === 'table' ? '表格' : '网格'}视图`);
+};
+
+/** 筛选条件变化 */
+const handleFilterChange = () => {
+  queryParams.value.pageNum = 1; // 重置到第一页
+  getList();
+};
+
+/** 重置筛选条件 */
+const resetFilters = () => {
+  filterDifficulty.value = '';
+  filterTag.value = '';
+  handleFilterChange();
+};
+
+/** 获取表格行类名 */
+const getRowClassName = ({ row }: { row: ProblemVO }) => {
+  const rate = row.acceptRate || 0;
+  if (rate >= 70) return 'high-rate-row';
+  if (rate >= 40) return 'medium-rate-row';
+  return 'low-rate-row';
+};
+
 onMounted(() => {
   getList();
   loadKnowledgeTags();
 });
 </script>
 
+<style scoped lang="scss">
+@use '@/assets/styles/teacher-problem.scss';
+
+// ========== 系统题库卡片样式 ==========
+.system-problem-card {
+  border-radius: 16px;
+  border: none;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  
+  :deep(.el-card__header) {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    padding: 0;
+    
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding: 20px 24px 16px;
+      
+      .header-left {
+        flex: 1;
+        
+        .header-title {
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          margin-bottom: 8px;
+          
+          .title-icon {
+            font-size: 24px;
+            color: rgba(255, 255, 255, 0.9);
+          }
+          
+          .title-text {
+            font-size: 20px;
+            font-weight: 700;
+            color: white;
+          }
+          
+          .count-tag {
+            background: rgba(103, 194, 58, 0.8);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+          }
+        }
+        
+        .header-desc {
+          margin: 0;
+          font-size: 14px;
+          color: rgba(255, 255, 255, 0.8);
+        }
+      }
+      
+      .header-actions {
+        display: flex;
+        gap: 8px;
+        
+        .action-btn {
+          color: rgba(255, 255, 255, 0.8);
+          transition: all 0.3s ease;
+          
+          &:hover {
+            color: white;
+            transform: scale(1.1);
+          }
+        }
+      }
+    }
+    
+    .filter-toolbar {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      padding: 16px 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      
+      .filter-left {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        
+        .filter-select {
+          min-width: 120px;
+          
+          :deep(.el-input__wrapper) {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 6px;
+          }
+        }
+      }
+      
+      .filter-right {
+        .view-toggle {
+          .el-button {
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            
+            &.el-button--primary {
+              background: rgba(64, 158, 255, 0.8);
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+// ========== 表格视图样式 ==========
+.table-view {
+  .enhanced-table {
+    border-radius: 8px;
+    overflow: hidden;
+    
+    :deep(.high-rate-row) {
+      background-color: rgba(103, 194, 58, 0.05);
+      
+      &:hover td {
+        background-color: rgba(103, 194, 58, 0.1) !important;
+      }
+    }
+    
+    :deep(.medium-rate-row) {
+      background-color: rgba(230, 162, 60, 0.05);
+      
+      &:hover td {
+        background-color: rgba(230, 162, 60, 0.1) !important;
+      }
+    }
+    
+    :deep(.low-rate-row) {
+      background-color: rgba(245, 108, 108, 0.05);
+      
+      &:hover td {
+        background-color: rgba(245, 108, 108, 0.1) !important;
+      }
+    }
+    
+    :deep(.el-table__row) {
+      cursor: pointer;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        transform: scale(1.01);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      }
+    }
+  }
+}
+
+// ========== 网格视图样式 ==========
+.grid-view {
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+    padding: 20px 0;
+    
+    .problem-card-item {
+      background: white;
+      border-radius: 12px;
+      border: 2px solid var(--el-border-color-lighter);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+      
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: linear-gradient(90deg, var(--el-color-success), var(--el-color-primary));
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+      
+      &:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        border-color: var(--el-color-success);
+        
+        &::before {
+          transform: scaleX(1);
+        }
+      }
+      
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+        
+        .problem-id {
+          font-size: 14px;
+          font-weight: 600;
+          color: var(--el-color-success);
+          background: var(--el-color-success-light-9);
+          padding: 4px 12px;
+          border-radius: 12px;
+        }
+        
+        .difficulty-badge {
+          .el-tag {
+            border-radius: 12px;
+            font-weight: 500;
+          }
+        }
+      }
+      
+      .card-content {
+        margin-bottom: 16px;
+        
+        .problem-title {
+          margin: 0 0 12px 0;
+          font-size: 16px;
+          font-weight: 600;
+          color: var(--el-text-color-primary);
+          line-height: 1.4;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+        }
+        
+        .problem-meta {
+          margin-bottom: 16px;
+          
+          .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            
+            .el-icon {
+              color: var(--el-text-color-secondary);
+            }
+            
+            .tags-wrapper {
+              display: flex;
+              align-items: center;
+              gap: 6px;
+              flex-wrap: wrap;
+              
+              .knowledge-tag {
+                background: var(--el-fill-color-light);
+                color: var(--el-text-color-regular);
+                border: none;
+                font-size: 12px;
+              }
+              
+              .more-tags {
+                color: var(--el-text-color-secondary);
+                font-size: 12px;
+              }
+            }
+          }
+        }
+        
+        .problem-stats {
+          display: flex;
+          flex-direction: column;
+          gap: 8px;
+          
+          .stat-row {
+            display: flex;
+            justify-content: space-between;
+            
+            .stat-item {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              
+              .stat-label {
+                font-size: 12px;
+                color: var(--el-text-color-secondary);
+                font-weight: 500;
+                min-width: 50px;
+              }
+              
+              .progress-wrapper {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                flex: 1;
+                
+                .el-progress {
+                  flex: 1;
+                }
+                
+                .progress-text {
+                  font-size: 12px;
+                  font-weight: 600;
+                  color: var(--el-text-color-primary);
+                  min-width: 35px;
+                  text-align: right;
+                }
+              }
+              
+              .stat-value {
+                font-size: 14px;
+                font-weight: 600;
+                color: var(--el-text-color-primary);
+                
+                &.success {
+                  color: var(--el-color-success);
+                }
+              }
+            }
+          }
+        }
+      }
+      
+      .card-actions {
+  display: flex;
+        gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--el-border-color-lighter);
+        
+        .practice-btn {
+          flex: 1;
+          background: linear-gradient(135deg, var(--el-color-success) 0%, #67c23a 100%);
+          border: none;
+          border-radius: 8px;
+          font-weight: 500;
+          
+          &:hover {
+            background: linear-gradient(135deg, #85ce61 0%, #67c23a 100%);
+            transform: translateY(-2px);
+          }
+        }
+        
+        .detail-btn {
+          border-radius: 8px;
+          border: 1px solid var(--el-border-color);
+          
+          &:hover {
+            border-color: var(--el-color-primary);
+            color: var(--el-color-primary);
+          }
+        }
+      }
+    }
+  }
+  
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    color: var(--el-text-color-secondary);
+    
+    .empty-icon {
+      font-size: 64px;
+      color: var(--el-text-color-disabled);
+      margin-bottom: 16px;
+      opacity: 0.5;
+    }
+    
+    .empty-text {
+      font-size: 16px;
+      margin-bottom: 20px;
+      color: var(--el-text-color-secondary);
+    }
+    
+    .el-button {
+      border-radius: 8px;
+      padding: 12px 24px;
+    }
+  }
+}
+
+// ========== 分页样式 ==========
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 20px;
+  background: var(--el-fill-color-light);
+  border-radius: 0 0 16px 16px;
+  margin-top: 20px;
+}
+
+// ========== 响应式设计 ==========
+@media (max-width: 768px) {
+  .system-problem-card {
+    :deep(.el-card__header) {
+      .filter-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+        
+        .filter-left {
+          justify-content: center;
+        }
+        
+        .filter-right {
+          align-self: center;
+        }
+      }
+    }
+  }
+  
+  .grid-view {
+    .problem-grid {
+      grid-template-columns: 1fr;
+      gap: 16px;
+      
+      .problem-card-item {
+        .card-actions {
+          flex-direction: column;
+          
+          .practice-btn,
+          .detail-btn {
+            width: 100%;
+          }
+        }
+      }
+    }
+  }
+}
+
+// ========== 动画效果 ==========
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.problem-card-item {
+  animation: slideInUp 0.3s ease-out;
+}
+
+// ========== 深色主题支持 ==========
+html.dark {
+  .system-problem-card {
+    :deep(.el-card__header) {
+      background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+    }
+  }
+  
+  .problem-card-item {
+    background: var(--el-bg-color-overlay);
+    border-color: var(--el-border-color-darker);
+    
+    &:hover {
+      border-color: var(--el-color-success);
+    }
+  }
+}
+</style>

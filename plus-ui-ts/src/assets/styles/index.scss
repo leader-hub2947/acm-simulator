@@ -5,6 +5,10 @@
 @use './sidebar.scss';
 @use './btn.scss';
 @use './ruoyi.scss';
+@use './teacher-problem.scss';
+@use './student-problem.scss';
+@use './practice-page.scss';
+@use './student-exam.scss';
 @use 'animate.css';
 @use 'element-plus/dist/index.css';
 
@@ -15,27 +19,36 @@ body {
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   font-family:
-    Helvetica Neue,
-    Helvetica,
-    PingFang SC,
-    Hiragino Sans GB,
-    Microsoft YaHei,
-    Arial,
-    sans-serif;
+    'Inter', -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'PingFang SC',
+    'Hiragino Sans GB', 'Microsoft YaHei',
+    'Source Han Sans SC', Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  background-color: var(--el-bg-color);
+  color: var(--el-text-color-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 label {
-  font-weight: 700;
+  font-weight: 500;
+  color: var(--el-text-color-regular);
+  font-size: 14px;
+  line-height: 1.4;
 }
 
 html {
   height: 100%;
   box-sizing: border-box;
+  scroll-behavior: smooth;
 }
 
-html.dark .svg-icon,
-html.dark svg {
-  fill: var(--el-text-color-regular);
+html.dark {
+  .svg-icon,
+  svg {
+    fill: var(--el-text-color-regular);
+    transition: fill 0.3s ease;
+  }
 }
 
 #app {
@@ -136,24 +149,99 @@ aside {
   }
 }
 
-//main-container全局样式
+// 主容器样式现代化
 .app-container {
-  padding: 20px;
+  padding: 24px;
+  background-color: var(--el-bg-color);
+  min-height: calc(100vh - 84px);
 }
 
-// search面板样式
+// SVG图标优化
+.svg-icon {
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+  fill: currentColor;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: scale(1.05);
+  }
+}
+
+// 字体排版优化
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  margin: 0 0 16px 0;
+  line-height: 1.4;
+}
+
+h1 { font-size: 28px; }
+h2 { font-size: 24px; }
+h3 { font-size: 20px; }
+h4 { font-size: 18px; }
+h5 { font-size: 16px; }
+h6 { font-size: 14px; }
+
+p {
+  margin: 0 0 12px 0;
+  color: var(--el-text-color-regular);
+  line-height: 1.6;
+}
+
+// 文本工具类
+.text-primary { color: var(--el-color-primary) !important; }
+.text-success { color: var(--el-color-success) !important; }
+.text-warning { color: var(--el-color-warning) !important; }
+.text-danger { color: var(--el-color-danger) !important; }
+.text-info { color: var(--el-color-info) !important; }
+.text-muted { color: var(--el-text-color-placeholder) !important; }
+
+// 字重工具类
+.font-light { font-weight: 300; }
+.font-normal { font-weight: 400; }
+.font-medium { font-weight: 500; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+
+// 面板样式现代化
 .panel,
 .search {
-  margin-bottom: 0.75rem;
-  border-radius: 0.25rem;
-  border: 1px solid var(--el-border-color-light);
+  margin-bottom: 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--el-border-color-lighter);
   background-color: var(--el-bg-color-overlay);
-  padding: 0.75rem;
-  transition: all ease 0.3s;
+  padding: 1rem;
+  transition: 
+    all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1),
+    box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--el-color-primary), var(--el-color-success));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
 
   &:hover {
-    box-shadow: 0 2px 12px #0000001a;
-    transition: all ease 0.3s;
+    box-shadow: 
+      0 8px 32px rgba(0, 0, 0, 0.08),
+      0 2px 8px rgba(0, 0, 0, 0.04);
+    transform: translateY(-2px);
+    
+    &::before {
+      transform: scaleX(1);
+    }
   }
 }
 
@@ -167,26 +255,36 @@ aside {
 }
 
 .sub-navbar {
-  height: 50px;
-  line-height: 50px;
+  height: 56px;
+  line-height: 56px;
   position: relative;
   width: 100%;
   text-align: right;
-  padding-right: 20px;
-  transition: 600ms ease position;
-  background: linear-gradient(90deg, rgba(32, 182, 249, 1) 0%, rgba(32, 182, 249, 1) 0%, rgba(33, 120, 241, 1) 100%, rgba(33, 120, 241, 1) 100%);
+  padding: 0 24px;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  background: linear-gradient(
+    135deg,
+    var(--el-color-primary) 0%,
+    var(--el-color-primary-light-3) 100%
+  );
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 2px 8px rgba(64, 158, 255, 0.2);
 
   .subtitle {
-    font-size: 20px;
-    color: #fff;
+    font-size: 18px;
+    font-weight: 600;
+    color: #ffffff;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
   }
 
   &.draft {
-    background: #d0d0d0;
+    background: linear-gradient(135deg, #9ca3af 0%, #d1d5db 100%);
+    box-shadow: 0 2px 8px rgba(156, 163, 175, 0.2);
   }
 
   &.deleted {
-    background: #d0d0d0;
+    background: linear-gradient(135deg, #ef4444 0%, #fca5a5 100%);
+    box-shadow: 0 2px 8px rgba(239, 68, 68, 0.2);
   }
 }
 
@@ -201,11 +299,137 @@ aside {
 }
 
 .filter-container {
-  padding-bottom: 10px;
+  padding-bottom: 16px;
 
   .filter-item {
     display: inline-block;
     vertical-align: middle;
-    margin-bottom: 10px;
+    margin-bottom: 12px;
+    margin-right: 12px;
+    
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
+
+// 现代化按钮样式
+.el-button {
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+  
+  &:hover {
+    transform: translateY(-1px);
+  }
+  
+  &.is-loading {
+    transform: none;
+  }
+  
+  &--primary {
+    &:hover {
+      box-shadow: 0 4px 12px rgba(64, 158, 255, 0.4);
+    }
+  }
+  
+  &--success {
+    &:hover {
+      box-shadow: 0 4px 12px rgba(103, 194, 58, 0.4);
+    }
+  }
+  
+  &--warning {
+    &:hover {
+      box-shadow: 0 4px 12px rgba(230, 162, 60, 0.4);
+    }
+  }
+  
+  &--danger {
+    &:hover {
+      box-shadow: 0 4px 12px rgba(245, 108, 108, 0.4);
+    }
+  }
+}
+
+// 卡片样式增强
+.el-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid var(--el-border-color-lighter);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(-2px);
+  }
+  
+  .el-card__header {
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    padding: 16px 20px;
+    
+    .card-title {
+      font-weight: 600;
+      font-size: 16px;
+      color: var(--el-text-color-primary);
+    }
+  }
+  
+  .el-card__body {
+    padding: 20px;
+  }
+}
+
+// 现代化侧边栏动画
+.sidebar-enter-active,
+.sidebar-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.sidebar-enter-from,
+.sidebar-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+// 菜单项动画
+.menu-item-animate {
+  transition: all 0.2s ease;
+  
+  &:hover {
+    transform: translateX(2px);
+  }
+}
+
+// 简约风格的滚动条
+.scrollbar-wrapper {
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  &::-webkit-scrollbar-thumb {
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 2px;
+    
+    &:hover {
+      background: rgba(0, 0, 0, 0.2);
+    }
+  }
+}
+
+// 深色模式滚动条
+html.dark {
+  .scrollbar-wrapper {
+    &::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      
+      &:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    }
   }
 }

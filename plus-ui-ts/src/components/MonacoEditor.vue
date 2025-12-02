@@ -229,48 +229,123 @@ defineExpose({
   flex-direction: column;
   height: 100%;
   background: #fff;
-  border: 1px solid #dcdfe6;
-  border-radius: 4px;
   overflow: hidden;
 
   .editor-toolbar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 16px;
-    background: #f5f7fa;
-    border-bottom: 1px solid #dcdfe6;
-    gap: 10px;
+    padding: 14px 20px;
+    background: linear-gradient(to right, #fafbfc, #f6f8fa);
+    border-bottom: 2px solid #e1e4e8;
+    gap: 12px;
     flex-wrap: wrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 
     .toolbar-left,
     .toolbar-right {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
       flex-wrap: wrap;
     }
 
     .language-label {
       font-size: 13px;
       color: #606266;
-      font-weight: 500;
+      font-weight: 600;
+      letter-spacing: 0.3px;
     }
 
     .font-size-display {
       font-size: 12px;
       color: #606266;
-      min-width: 35px;
+      min-width: 40px;
       text-align: center;
+      font-weight: 500;
+      padding: 2px 8px;
+      background: #ffffff;
+      border-radius: 4px;
+      border: 1px solid #e4e7ed;
+    }
+
+    :deep(.el-select) {
+      .el-input__wrapper {
+        box-shadow: 0 0 0 1px #dcdfe6 inset;
+        transition: all 0.2s;
+
+        &:hover {
+          box-shadow: 0 0 0 1px #c0c4cc inset;
+        }
+      }
+    }
+
+    :deep(.el-button) {
+      transition: all 0.2s;
+
+      &.is-link {
+        padding: 8px;
+        
+        &:hover {
+          background: rgba(64, 158, 255, 0.1);
+          color: #409eff;
+        }
+      }
+
+      &:not(.is-link) {
+        font-weight: 500;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+        &:hover {
+          transform: translateY(-1px);
+          box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        &:active {
+          transform: translateY(0);
+        }
+      }
+
+      &.el-button--primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+
+        &:hover {
+          background: linear-gradient(135deg, #5568d3 0%, #653a8b 100%);
+        }
+      }
+    }
+
+    :deep(.el-divider--vertical) {
+      height: 20px;
+      background: #e4e7ed;
     }
   }
 
   .editor-container {
     flex: 1;
     overflow: hidden;
+    position: relative;
 
     :deep(.monaco-editor) {
       font-family: 'Consolas', 'Monaco', 'Courier New', monospace !important;
+      
+      .margin {
+        background: #fafbfc !important;
+      }
+
+      .line-numbers {
+        color: #959da5 !important;
+      }
+
+      .current-line {
+        border: none !important;
+        background: rgba(64, 158, 255, 0.05) !important;
+      }
+
+      .selected-text {
+        background: rgba(64, 158, 255, 0.2) !important;
+      }
     }
   }
 }

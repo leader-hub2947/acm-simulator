@@ -1,5 +1,3 @@
-import { BaseEntity, PageQuery } from '@/api/types';
-
 /**
  * 题目查询对象类型
  */
@@ -10,6 +8,8 @@ export interface ProblemQuery extends PageQuery {
   status?: string;
   creatorId?: number;
   knowledgeIds?: number[];  // 知识点ID数组，用于筛选
+  knowledgeTag?: string;    // 知识点标签名称，用于前端搜索
+  label?: boolean;          // 标识为教师的查询参数
 }
 
 /**
@@ -39,6 +39,9 @@ export interface ProblemVO extends BaseEntity {
   remark?: string;
   testCases?: TestCaseVO[];
   knowledgeTags?: string[];  // 知识点标签名称列表
+  userStatus?: 'accepted' | 'attempted' | null;  // 用户对该题的状态：已通过/已尝试/未尝试
+  isCollected?: boolean;  // 是否已收藏
+  collectTime?: string;   // 收藏时间
 }
 
 /**

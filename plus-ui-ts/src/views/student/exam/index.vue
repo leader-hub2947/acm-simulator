@@ -1,36 +1,39 @@
 <template>
-  <div class="p-2">
-    <el-card shadow="hover">
+  <div class="student-exam-container">
+    <el-card class="exam-main-card" shadow="hover">
       <template #header>
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: bold; font-size: 16px;">
-            <el-icon style="vertical-align: middle; margin-right: 5px;"><Document /></el-icon>
+        <div class="header-content">
+          <div class="header-title">
+            <el-icon><Document /></el-icon>
             我的考试
-          </span>
+          </div>
         </div>
       </template>
 
+      <el-tabs v-model="activeTab" class="exam-tabs" @tab-change="handleTabChange">
+        <!-- 全部考试 -->
+        <el-tab-pane label="全部" name="all">
+          <div class="exam-table">
       <el-table
         v-loading="loading"
-        :data="examList"
+              :data="filteredExamList"
         border
         stripe
-        highlight-current-row
         style="width: 100%"
       >
         <!-- 考试名称 -->
-        <el-table-column label="考试名称" min-width="250">
+              <el-table-column label="考试名称" min-width="280">
           <template #default="scope">
-            <div>
-              <div style="margin-bottom: 5px;">
-                <el-tag :type="getExamTypeTagType(scope.row.examType)" size="small" style="margin-right: 8px;">
+                  <div class="exam-name-cell">
+                    <div class="exam-tags">
+                      <el-tag :type="getExamTypeTagType(scope.row.examType)" size="small">
                   {{ getExamTypeLabel(scope.row.examType) }}
                 </el-tag>
                 <el-tag :type="getStatusTagType(scope.row)" size="small">
                   {{ getStatusLabel(scope.row) }}
                 </el-tag>
               </div>
-              <div style="font-weight: bold; font-size: 14px;">
+                    <div class="exam-title">
                 {{ scope.row.title }}
               </div>
             </div>
@@ -38,15 +41,15 @@
         </el-table-column>
 
         <!-- 时间 -->
-        <el-table-column label="时间" align="center" width="200">
+              <el-table-column label="考试时间" align="center" width="200">
           <template #default="scope">
-            <div>
-              <div style="margin-bottom: 3px;">
-                <el-icon style="vertical-align: middle;"><Clock /></el-icon>
+                  <div class="exam-time-cell">
+                    <div class="time-item">
+                      <el-icon><Clock /></el-icon>
                 {{ formatDateTime(scope.row.startTime) }}
               </div>
-              <div style="color: #909399; font-size: 12px;">
-                <el-icon style="vertical-align: middle;"><Timer /></el-icon>
+                    <div class="time-item duration-text">
+                      <el-icon><Timer /></el-icon>
                 {{ scope.row.duration }} 分钟
               </div>
             </div>
@@ -56,8 +59,8 @@
         <!-- 出题教师 -->
         <el-table-column label="出题教师" align="center" width="120">
           <template #default="scope">
-            <div style="display: flex; align-items: center; justify-content: center;">
-              <el-icon style="margin-right: 5px;"><User /></el-icon>
+                  <div class="teacher-cell">
+                    <el-icon><User /></el-icon>
               {{ scope.row.creatorName || '未知' }}
             </div>
           </template>
@@ -73,17 +76,15 @@
         </el-table-column>
 
         <!-- 状态 -->
-        <el-table-column label="状态" align="center" width="150">
+              <el-table-column label="我的状态" align="center" width="150">
           <template #default="scope">
-            <div>
-              <div style="margin-bottom: 3px;">
+                  <div class="status-cell">
                 <el-tag :type="getStatusTagType(scope.row)" size="small">
                   {{ getStatusLabel(scope.row) }}
                 </el-tag>
-              </div>
               <!-- 已完成显示得分 -->
-              <div v-if="scope.row.studentExamStatus === '2'" style="font-size: 14px; font-weight: bold; color: #409eff;">
-                得分: {{ scope.row.studentScore !== undefined ? scope.row.studentScore : '-' }} 分
+                    <div v-if="scope.row.studentExamStatus === '2'" class="score-text">
+                      得分: <span class="score-number">{{ scope.row.studentScore !== undefined ? scope.row.studentScore : '-' }}</span> 分
               </div>
             </div>
           </template>
@@ -92,6 +93,7 @@
         <!-- 操作 -->
         <el-table-column label="操作" align="center" width="120" fixed="right">
           <template #default="scope">
+                  <div class="action-buttons">
             <!-- 未开始：置灰按钮 -->
             <el-button
               v-if="getActionType(scope.row) === 'notStarted'"
@@ -110,7 +112,7 @@
               size="small"
               @click="handleStartExam(scope.row)"
             >
-              <el-icon style="vertical-align: middle;"><VideoPlay /></el-icon>
+                      <el-icon><VideoPlay /></el-icon>
               开始
             </el-button>
             
@@ -121,13 +123,303 @@
               size="small"
               @click="handleViewExam(scope.row)"
             >
-              <el-icon style="vertical-align: middle;"><View /></el-icon>
+                      <el-icon><View /></el-icon>
+                      查看
+                    </el-button>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <div class="pagination-container">
+              <pagination
+                v-show="total > 0"
+                v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize"
+                :total="total"
+                @pagination="getList"
+              />
+            </div>
+          </div>
+        </el-tab-pane>
+
+        <!-- 即将开始 -->
+        <el-tab-pane label="即将开始" name="upcoming">
+          <div class="exam-table">
+            <el-table
+              v-loading="loading"
+              :data="filteredExamList"
+              border
+              stripe
+              style="width: 100%"
+            >
+              <!-- 考试名称 -->
+              <el-table-column label="考试名称" min-width="280">
+                <template #default="scope">
+                  <div class="exam-name-cell">
+                    <div class="exam-tags">
+                      <el-tag :type="getExamTypeTagType(scope.row.examType)" size="small">
+                        {{ getExamTypeLabel(scope.row.examType) }}
+                      </el-tag>
+                      <el-tag type="info" size="small">
+                        未开始
+                      </el-tag>
+                    </div>
+                    <div class="exam-title">
+                      {{ scope.row.title }}
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 时间 -->
+              <el-table-column label="考试时间" align="center" width="200">
+                <template #default="scope">
+                  <div class="exam-time-cell">
+                    <div class="time-item">
+                      <el-icon><Clock /></el-icon>
+                      {{ formatDateTime(scope.row.startTime) }}
+                    </div>
+                    <div class="time-item duration-text">
+                      <el-icon><Timer /></el-icon>
+                      {{ scope.row.duration }} 分钟
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 出题教师 -->
+              <el-table-column label="出题教师" align="center" width="120">
+                <template #default="scope">
+                  <div class="teacher-cell">
+                    <el-icon><User /></el-icon>
+                    {{ scope.row.creatorName || '未知' }}
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 题目数 -->
+              <el-table-column label="题目数" align="center" width="100">
+                <template #default="scope">
+                  <el-tag type="info" size="small">
+                    {{ scope.row.problemCount || 0 }} 题
+                  </el-tag>
+                </template>
+              </el-table-column>
+
+              <!-- 操作 -->
+              <el-table-column label="操作" align="center" width="120" fixed="right">
+                <template #default="scope">
+                  <div class="action-buttons">
+                    <el-button type="info" plain disabled size="small">
+                      未开始
+                    </el-button>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <div class="pagination-container">
+              <pagination
+                v-show="total > 0"
+                v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize"
+                :total="total"
+                @pagination="getList"
+              />
+            </div>
+          </div>
+        </el-tab-pane>
+
+        <!-- 进行中 -->
+        <el-tab-pane label="进行中" name="ongoing">
+          <div class="exam-table">
+            <el-table
+              v-loading="loading"
+              :data="filteredExamList"
+              border
+              stripe
+              style="width: 100%"
+            >
+              <!-- 考试名称 -->
+              <el-table-column label="考试名称" min-width="280">
+                <template #default="scope">
+                  <div class="exam-name-cell">
+                    <div class="exam-tags">
+                      <el-tag :type="getExamTypeTagType(scope.row.examType)" size="small">
+                        {{ getExamTypeLabel(scope.row.examType) }}
+                      </el-tag>
+                      <el-tag type="warning" size="small">
+                        进行中
+                      </el-tag>
+                    </div>
+                    <div class="exam-title">
+                      {{ scope.row.title }}
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 时间 -->
+              <el-table-column label="考试时间" align="center" width="200">
+                <template #default="scope">
+                  <div class="exam-time-cell">
+                    <div class="time-item">
+                      <el-icon><Clock /></el-icon>
+                      {{ formatDateTime(scope.row.startTime) }}
+                    </div>
+                    <div class="time-item duration-text">
+                      <el-icon><Timer /></el-icon>
+                      {{ scope.row.duration }} 分钟
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 出题教师 -->
+              <el-table-column label="出题教师" align="center" width="120">
+                <template #default="scope">
+                  <div class="teacher-cell">
+                    <el-icon><User /></el-icon>
+                    {{ scope.row.creatorName || '未知' }}
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 题目数 -->
+              <el-table-column label="题目数" align="center" width="100">
+                <template #default="scope">
+                  <el-tag type="info" size="small">
+                    {{ scope.row.problemCount || 0 }} 题
+                  </el-tag>
+                </template>
+              </el-table-column>
+
+              <!-- 操作 -->
+              <el-table-column label="操作" align="center" width="120" fixed="right">
+                <template #default="scope">
+                  <div class="action-buttons">
+                    <el-button
+                      type="primary"
+                      size="small"
+                      @click="handleStartExam(scope.row)"
+                    >
+                      <el-icon><VideoPlay /></el-icon>
+                      {{ scope.row.studentExamStatus === '1' ? '继续' : '开始' }}
+                    </el-button>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <div class="pagination-container">
+              <pagination
+                v-show="total > 0"
+                v-model:page="queryParams.pageNum"
+                v-model:limit="queryParams.pageSize"
+                :total="total"
+                @pagination="getList"
+              />
+            </div>
+          </div>
+        </el-tab-pane>
+
+        <!-- 已结束 -->
+        <el-tab-pane label="已结束" name="finished">
+          <div class="exam-table">
+            <el-table
+              v-loading="loading"
+              :data="filteredExamList"
+              border
+              stripe
+              style="width: 100%"
+            >
+              <!-- 考试名称 -->
+              <el-table-column label="考试名称" min-width="280">
+                <template #default="scope">
+                  <div class="exam-name-cell">
+                    <div class="exam-tags">
+                      <el-tag :type="getExamTypeTagType(scope.row.examType)" size="small">
+                        {{ getExamTypeLabel(scope.row.examType) }}
+                      </el-tag>
+                      <el-tag :type="scope.row.studentExamStatus === '2' ? 'success' : 'info'" size="small">
+                        {{ scope.row.studentExamStatus === '2' ? '已完成' : '已结束' }}
+                      </el-tag>
+                    </div>
+                    <div class="exam-title">
+                      {{ scope.row.title }}
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 时间 -->
+              <el-table-column label="考试时间" align="center" width="200">
+                <template #default="scope">
+                  <div class="exam-time-cell">
+                    <div class="time-item">
+                      <el-icon><Clock /></el-icon>
+                      {{ formatDateTime(scope.row.startTime) }}
+                    </div>
+                    <div class="time-item duration-text">
+                      <el-icon><Timer /></el-icon>
+                      {{ scope.row.duration }} 分钟
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 出题教师 -->
+              <el-table-column label="出题教师" align="center" width="120">
+                <template #default="scope">
+                  <div class="teacher-cell">
+                    <el-icon><User /></el-icon>
+                    {{ scope.row.creatorName || '未知' }}
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 题目数 -->
+              <el-table-column label="题目数" align="center" width="100">
+                <template #default="scope">
+                  <el-tag type="info" size="small">
+                    {{ scope.row.problemCount || 0 }} 题
+                  </el-tag>
+                </template>
+              </el-table-column>
+
+              <!-- 得分 -->
+              <el-table-column label="我的得分" align="center" width="150">
+                <template #default="scope">
+                  <div class="status-cell">
+                    <div v-if="scope.row.studentExamStatus === '2'" class="score-text">
+                      <span class="score-number">{{ scope.row.studentScore !== undefined ? scope.row.studentScore : '-' }}</span> 分
+                    </div>
+                    <div v-else style="color: #909399;">
+                      未参加
+                    </div>
+                  </div>
+                </template>
+              </el-table-column>
+
+              <!-- 操作 -->
+              <el-table-column label="操作" align="center" width="120" fixed="right">
+                <template #default="scope">
+                  <div class="action-buttons">
+                    <el-button
+                      type="success"
+                      size="small"
+                      @click="handleViewExam(scope.row)"
+                    >
+                      <el-icon><View /></el-icon>
               查看
             </el-button>
+                  </div>
           </template>
         </el-table-column>
       </el-table>
 
+            <div class="pagination-container">
       <pagination
         v-show="total > 0"
         v-model:page="queryParams.pageNum"
@@ -135,6 +427,10 @@
         :total="total"
         @pagination="getList"
       />
+            </div>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
     </el-card>
   </div>
 </template>
@@ -153,6 +449,7 @@ const router = useRouter();
 const examList = ref<StudentExamVO[]>([]);
 const loading = ref(true);
 const total = ref(0);
+const activeTab = ref('all'); // 当前激活的标签页
 
 const data = reactive<PageData<any, any>>({
   form: {},
@@ -164,6 +461,30 @@ const data = reactive<PageData<any, any>>({
 });
 
 const { queryParams } = toRefs(data);
+
+/** 根据标签页过滤考试列表 */
+const filteredExamList = computed(() => {
+  if (activeTab.value === 'all') {
+    return examList.value;
+  } else if (activeTab.value === 'upcoming') {
+    // 未开始：examStatus === '0'
+    return examList.value.filter(exam => exam.examStatus === '0');
+  } else if (activeTab.value === 'ongoing') {
+    // 进行中：examStatus === '1' 且学生未完成
+    return examList.value.filter(exam => exam.examStatus === '1' && exam.studentExamStatus !== '2');
+  } else if (activeTab.value === 'finished') {
+    // 已结束：examStatus === '2' 或学生已完成
+    return examList.value.filter(exam => exam.examStatus === '2' || exam.studentExamStatus === '2');
+  }
+  return examList.value;
+});
+
+/** 标签页切换 */
+const handleTabChange = (tabName: string) => {
+  activeTab.value = tabName;
+  // 切换标签页时重置分页
+  queryParams.value.pageNum = 1;
+};
 
 /** 查询考试列表 */
 const getList = async () => {
@@ -307,14 +628,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-.p-2 {
-  padding: 10px;
-}
-
-:deep(.el-table__row) {
-  &:hover {
-    background-color: #f5f7fa;
-  }
-}
+@import '@/assets/styles/student-exam.scss';
 </style>
 

@@ -1,173 +1,277 @@
 <template>
-  <div class="practice-container">
-    <!-- 题目描述区域 -->
-    <div class="problem-panel">
-      <el-card shadow="hover">
-        <template #header>
-          <div class="problem-header">
-            <h2>{{ problemDetail.title }}</h2>
-            <div class="problem-tags">
-              <el-tag v-if="problemDetail.difficulty" :type="getDifficultyType(problemDetail.difficulty)" size="small">
-                {{ getDifficultyLabel(problemDetail.difficulty) }}
-              </el-tag>
-              <el-tag
-                v-for="(tag, index) in problemDetail.knowledgeTags"
-                :key="index"
-                type="info"
-                size="small"
-                style="margin-left: 5px"
-              >
-                {{ tag }}
-              </el-tag>
-            </div>
+  <div class="modern-practice-container">
+    <!-- 顶部导航栏 -->
+    <div class="practice-header">
+      <div class="header-left">
+        <el-button text icon="ArrowLeft" @click="handleBack">返回</el-button>
+        <el-divider direction="vertical" />
+        <div class="problem-title-wrapper">
+          <h1 class="problem-title">{{ problemDetail.title || '加载中...' }}</h1>
+          <div class="problem-meta">
+            <el-tag
+              v-if="problemDetail.difficulty"
+              :type="getDifficultyType(problemDetail.difficulty)"
+              size="small"
+              effect="dark"
+              class="difficulty-tag"
+            >
+              {{ getDifficultyLabel(problemDetail.difficulty) }}
+            </el-tag>
+            <el-tag
+              v-for="(tag, index) in problemDetail.knowledgeTags"
+              :key="index"
+              type="info"
+              size="small"
+              effect="plain"
+            >
+              {{ tag }}
+            </el-tag>
           </div>
-        </template>
-
-        <el-tabs v-model="activeTab">
-          <el-tab-pane label="题目描述" name="description">
-            <el-empty v-if="!problemDetail.id" description="加载中..." />
-            <div class="problem-content" v-else>
-              <el-descriptions :column="2" border>
-                <el-descriptions-item label="时间限制">
-                  {{ problemDetail.timeLimit }}ms
-                </el-descriptions-item>
-                <el-descriptions-item label="内存限制">
-                  {{ problemDetail.memoryLimit }}MB
-                </el-descriptions-item>
-                <el-descriptions-item label="通过率" :span="2">
-                  {{ problemDetail.acceptRate || 0 }}% ({{ problemDetail.acceptCount || 0 }}/{{ problemDetail.submitCount || 0 }})
-                </el-descriptions-item>
-              </el-descriptions>
-
-              <div class="section">
-                <h3>题目描述</h3>
-                <p class="pre-wrap">{{ problemDetail.description }}</p>
-              </div>
-
-              <div class="section" v-if="problemDetail.inputFormat">
-                <h3>输入格式</h3>
-                <p class="pre-wrap">{{ problemDetail.inputFormat }}</p>
-              </div>
-
-              <div class="section" v-if="problemDetail.outputFormat">
-                <h3>输出格式</h3>
-                <p class="pre-wrap">{{ problemDetail.outputFormat }}</p>
-              </div>
-
-              <div class="section" v-if="problemDetail.sampleInput">
-                <h3>样例</h3>
-                <el-row :gutter="20">
-                  <el-col :span="12">
-                    <div class="sample-box">
-                      <div class="sample-label">输入</div>
-                      <pre>{{ problemDetail.sampleInput }}</pre>
-                    </div>
-                  </el-col>
-                  <el-col :span="12">
-                    <div class="sample-box">
-                      <div class="sample-label">输出</div>
-                      <pre>{{ problemDetail.sampleOutput }}</pre>
-                    </div>
-                  </el-col>
-                </el-row>
-              </div>
-
-              <div class="section" v-if="problemDetail.hint">
-                <h3>提示</h3>
-                <p class="pre-wrap">{{ problemDetail.hint }}</p>
-              </div>
-            </div>
-          </el-tab-pane>
-
-          <el-tab-pane label="提交记录" name="submissions">
-            <SubmissionList v-if="problemId" :problem-id="problemId" />
-          </el-tab-pane>
-        </el-tabs>
-      </el-card>
+        </div>
+      </div>
+      <div class="header-right">
+        <el-statistic title="通过率" :value="problemDetail.acceptRate || 0" suffix="%" />
+        <el-divider direction="vertical" />
+        <el-statistic title="通过/提交" :value="`${problemDetail.acceptCount || 0}/${problemDetail.submitCount || 0}`" />
+      </div>
     </div>
 
-    <!-- 代码编辑区域 -->
-    <div class="editor-panel">
-      <el-card shadow="hover">
-        <!-- 代码编辑器 -->
-        <div class="code-editor-wrapper">
-          <MonacoEditor
-            ref="monacoEditorRef"
-            v-model="submission.code"
-            :language="submission.language"
-            :language-options="languageOptions"
-            :saving="saving"
-            :submitting="submitting"
-            theme="vs"
-            height="600px"
-            @language-change="handleLanguageChange"
-            @reset="handleReset"
-            @save="handleSave"
-            @submit="handleSubmit"
-          />
-        </div>
-
-        <!-- 判题结果 -->
-        <div v-if="judgeResult" class="judge-result">
-          <el-divider>判题结果</el-divider>
-          <el-alert
-            :title="getStatusLabel(judgeResult.status)"
-            :type="getStatusType(judgeResult.status)"
-            :closable="false"
-          >
-            <template v-if="judgeResult.status === '2'">
-              <div class="result-info">
-                <span>通过测试用例: {{ judgeResult.passedCases }}/{{ judgeResult.totalCases }}</span>
-                <span>运行时间: {{ judgeResult.runTime }}ms</span>
-                <span>内存消耗: {{ judgeResult.runMemory }}KB</span>
-                <span>得分: {{ judgeResult.score }}</span>
-              </div>
+    <!-- 主内容区 -->
+    <div class="practice-main">
+      <!-- 左侧题目描述 -->
+      <div class="left-panel">
+        <el-tabs v-model="activeTab" class="problem-tabs">
+          <el-tab-pane name="description">
+            <template #label>
+              <span class="tab-label"><el-icon><Document /></el-icon> 题目描述</span>
             </template>
-            <template v-else>
-              <div class="result-error">
-                <p v-if="judgeResult.errorMessage">错误信息: {{ judgeResult.errorMessage }}</p>
-                <p>通过测试用例: {{ judgeResult.passedCases }}/{{ judgeResult.totalCases }}</p>
-              </div>
-            </template>
-          </el-alert>
-
-          <!-- 测试用例详情 -->
-          <div v-if="judgeResult.testCaseResults && judgeResult.testCaseResults.length > 0" class="test-cases">
-            <h4>测试用例详情</h4>
-            <el-collapse>
-              <el-collapse-item
-                v-for="(testCase, index) in judgeResult.testCaseResults"
-                :key="index"
-                :name="index"
-              >
-                <template #title>
-                  <div class="test-case-title">
-                    <span>测试用例 {{ index + 1 }}</span>
-                    <el-tag :type="testCase.status === '2' ? 'success' : 'danger'" size="small">
-                      {{ getStatusLabel(testCase.status) }}
-                    </el-tag>
-                    <span v-if="testCase.runTime" class="test-case-time">{{ testCase.runTime }}ms</span>
+            <div class="tab-content">
+              <el-empty v-if="!problemDetail.id" description="加载中..." />
+              <div v-else class="problem-content">
+                <!-- 题目限制信息 -->
+                <div class="problem-limits">
+                  <div class="limit-item">
+                    <el-icon class="limit-icon"><Timer /></el-icon>
+                    <span class="limit-label">时间限制</span>
+                    <span class="limit-value">{{ problemDetail.timeLimit }}ms</span>
                   </div>
-                </template>
-                <div class="test-case-detail">
-                  <div v-if="testCase.status !== '2'">
-                    <p><strong>输入:</strong></p>
-                    <pre>{{ testCase.inputData }}</pre>
-                    <p><strong>期望输出:</strong></p>
-                    <pre>{{ testCase.expectedOutput }}</pre>
-                    <p><strong>实际输出:</strong></p>
-                    <pre>{{ testCase.actualOutput }}</pre>
-                    <p v-if="testCase.errorMessage"><strong>错误信息:</strong> {{ testCase.errorMessage }}</p>
-                  </div>
-                  <div v-else>
-                    <p>✓ 通过</p>
+                  <div class="limit-item">
+                    <el-icon class="limit-icon"><Cpu /></el-icon>
+                    <span class="limit-label">内存限制</span>
+                    <span class="limit-value">{{ problemDetail.memoryLimit }}MB</span>
                   </div>
                 </div>
-              </el-collapse-item>
-            </el-collapse>
+
+                <!-- 题目描述 -->
+                <div class="content-section">
+                  <h3 class="section-title">题目描述</h3>
+                  <div class="section-body">
+                    <p class="pre-wrap">{{ problemDetail.description }}</p>
+                  </div>
+                </div>
+
+                <!-- 输入格式 -->
+                <div v-if="problemDetail.inputFormat" class="content-section">
+                  <h3 class="section-title">输入格式</h3>
+                  <div class="section-body">
+                    <p class="pre-wrap">{{ problemDetail.inputFormat }}</p>
+                  </div>
+                </div>
+
+                <!-- 输出格式 -->
+                <div v-if="problemDetail.outputFormat" class="content-section">
+                  <h3 class="section-title">输出格式</h3>
+                  <div class="section-body">
+                    <p class="pre-wrap">{{ problemDetail.outputFormat }}</p>
+                  </div>
+                </div>
+
+                <!-- 样例 -->
+                <div v-if="problemDetail.sampleInput" class="content-section">
+                  <h3 class="section-title">样例</h3>
+                  <div class="section-body">
+                    <div class="sample-container">
+                      <div class="sample-box">
+                        <div class="sample-header">
+                          <el-icon><Download /></el-icon>
+                          <span>输入</span>
+                        </div>
+                        <pre class="sample-content">{{ problemDetail.sampleInput }}</pre>
+                      </div>
+                      <div class="sample-box">
+                        <div class="sample-header">
+                          <el-icon><Upload /></el-icon>
+                          <span>输出</span>
+                        </div>
+                        <pre class="sample-content">{{ problemDetail.sampleOutput }}</pre>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 提示 -->
+                <div v-if="problemDetail.hint" class="content-section">
+                  <h3 class="section-title">提示</h3>
+                  <div class="section-body">
+                    <el-alert type="info" :closable="false" show-icon>
+                      <p class="pre-wrap">{{ problemDetail.hint }}</p>
+                    </el-alert>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </el-tab-pane>
+
+          <el-tab-pane name="submissions">
+            <template #label>
+              <span class="tab-label"><el-icon><List /></el-icon> 提交记录</span>
+            </template>
+            <div class="tab-content">
+              <SubmissionList v-if="problemId" :problem-id="problemId" />
+            </div>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+
+      <!-- 右侧代码编辑区 -->
+      <div class="right-panel">
+        <div class="editor-wrapper">
+          <!-- 代码编辑器 -->
+          <div class="editor-section">
+            <MonacoEditor
+              ref="monacoEditorRef"
+              v-model="submission.code"
+              :language="submission.language"
+              :language-options="languageOptions"
+              :saving="saving"
+              :submitting="submitting"
+              theme="vs"
+              height="calc(100vh - 240px)"
+              @language-change="handleLanguageChange"
+              @reset="handleReset"
+              @save="handleSave"
+              @submit="handleSubmit"
+            />
           </div>
+
+          <!-- 判题结果 -->
+          <transition name="slide-up">
+            <div v-if="judgeResult" class="result-section">
+              <div class="result-header">
+                <span class="result-title">
+                  <el-icon><Checked /></el-icon>
+                  判题结果
+                </span>
+                <el-button text icon="Close" @click="judgeResult = null" />
+              </div>
+
+              <div class="result-body">
+                <el-alert
+                  :title="getStatusLabel(judgeResult.status)"
+                  :type="getStatusType(judgeResult.status)"
+                  :closable="false"
+                  show-icon
+                  class="result-alert"
+                >
+                  <template v-if="judgeResult.status === '2'">
+                    <div class="result-stats">
+                      <div class="stat-item">
+                        <el-icon class="stat-icon success"><Select /></el-icon>
+                        <div class="stat-content">
+                          <span class="stat-label">通过测试</span>
+                          <span class="stat-value">{{ judgeResult.passedCases }}/{{ judgeResult.totalCases }}</span>
+                        </div>
+                      </div>
+                      <div class="stat-item">
+                        <el-icon class="stat-icon"><Timer /></el-icon>
+                        <div class="stat-content">
+                          <span class="stat-label">运行时间</span>
+                          <span class="stat-value">{{ judgeResult.runTime }}ms</span>
+                        </div>
+                      </div>
+                      <div class="stat-item">
+                        <el-icon class="stat-icon"><Cpu /></el-icon>
+                        <div class="stat-content">
+                          <span class="stat-label">内存消耗</span>
+                          <span class="stat-value">{{ judgeResult.runMemory }}KB</span>
+                        </div>
+                      </div>
+                      <div class="stat-item">
+                        <el-icon class="stat-icon"><TrophyBase /></el-icon>
+                        <div class="stat-content">
+                          <span class="stat-label">得分</span>
+                          <span class="stat-value">{{ judgeResult.score }}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </template>
+                  <template v-else>
+                    <div class="result-error">
+                      <p v-if="judgeResult.errorMessage" class="error-message">
+                        <strong>错误信息：</strong>{{ judgeResult.errorMessage }}
+                      </p>
+                      <p class="error-cases">
+                        <strong>通过测试用例：</strong>{{ judgeResult.passedCases }}/{{ judgeResult.totalCases }}
+                      </p>
+                    </div>
+                  </template>
+                </el-alert>
+
+                <!-- 测试用例详情 -->
+                <div v-if="judgeResult.testCaseResults && judgeResult.testCaseResults.length > 0" class="test-cases">
+                  <div class="test-cases-header">
+                    <span class="test-cases-title">测试用例详情</span>
+                  </div>
+                  <el-collapse accordion class="test-cases-collapse">
+                    <el-collapse-item
+                      v-for="(testCase, index) in judgeResult.testCaseResults"
+                      :key="index"
+                      :name="index"
+                    >
+                      <template #title>
+                        <div class="test-case-title">
+                          <el-icon :class="['case-icon', testCase.status === '2' ? 'success' : 'error']">
+                            <component :is="testCase.status === '2' ? 'CircleCheck' : 'CircleClose'" />
+                          </el-icon>
+                          <span class="case-name">测试用例 {{ index + 1 }}</span>
+                          <el-tag :type="testCase.status === '2' ? 'success' : 'danger'" size="small" effect="dark">
+                            {{ getStatusLabel(testCase.status) }}
+                          </el-tag>
+                          <span v-if="testCase.runTime" class="case-time">{{ testCase.runTime }}ms</span>
+                        </div>
+                      </template>
+                      <div class="test-case-detail">
+                        <div v-if="testCase.status !== '2'">
+                          <div class="case-data">
+                            <div class="case-data-label">输入</div>
+                            <pre class="case-data-content">{{ testCase.inputData }}</pre>
+                          </div>
+                          <div class="case-data">
+                            <div class="case-data-label">期望输出</div>
+                            <pre class="case-data-content">{{ testCase.expectedOutput }}</pre>
+                          </div>
+                          <div class="case-data">
+                            <div class="case-data-label">实际输出</div>
+                            <pre class="case-data-content error">{{ testCase.actualOutput }}</pre>
+                          </div>
+                          <div v-if="testCase.errorMessage" class="case-error">
+                            <el-icon><WarningFilled /></el-icon>
+                            <span>{{ testCase.errorMessage }}</span>
+                          </div>
+                        </div>
+                        <div v-else class="case-passed">
+                          <el-icon class="passed-icon"><CircleCheck /></el-icon>
+                          <span>测试用例通过</span>
+                        </div>
+                      </div>
+                    </el-collapse-item>
+                  </el-collapse>
+                </div>
+              </div>
+            </div>
+          </transition>
         </div>
-      </el-card>
+      </div>
     </div>
   </div>
 </template>
@@ -176,6 +280,22 @@
 import { ref, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { ElMessage } from 'element-plus';
+import {
+  Document,
+  List,
+  Timer,
+  Cpu,
+  Download,
+  Upload,
+  Checked,
+  Select,
+  TrophyBase,
+  CircleCheck,
+  CircleClose,
+  WarningFilled,
+  ArrowLeft,
+  Close
+} from '@element-plus/icons-vue';
 import { getPracticeProblemDetail, submitPracticeCode, getSubmissionResult, saveDraft, getLatestCode } from '@/api/oj/practice';
 import { ProblemVO } from '@/api/oj/problem/types';
 import { SubmissionForm, LANGUAGE_OPTIONS, JUDGE_STATUS_MAP } from '@/api/oj/practice/types';
@@ -185,14 +305,14 @@ import MonacoEditor from '@/components/MonacoEditor.vue';
 const route = useRoute();
 const router = useRouter();
 
-// 使用 ref 获取路由参数（不能在 computed 中使用副作用）
+// 使用 ref 获取路由参数
 const problemId = ref<number>(0);
 const monacoEditorRef = ref();
 
 const activeTab = ref('description');
 const problemDetail = ref<ProblemVO>({} as ProblemVO);
 const submission = ref<SubmissionForm>({
-  problemId: 0, // 初始化为0，在获取题目详情后更新
+  problemId: 0,
   language: 'java',
   code: ''
 });
@@ -237,6 +357,11 @@ int main() {
 }`
 };
 
+// 返回上一级
+const handleBack = () => {
+  router.back();
+};
+
 // 获取题目详情
 const getProblemDetail = async () => {
   if (!problemId.value || problemId.value === 0) {
@@ -247,10 +372,9 @@ const getProblemDetail = async () => {
   try {
     const res = await getPracticeProblemDetail(problemId.value);
     problemDetail.value = res.data;
-    // 更新提交表单的题目ID
     submission.value.problemId = problemId.value;
     
-    // 获取最近的代码（草稿或最后提交）
+    // 获取最近的代码
     await loadLatestCode();
   } catch (error) {
     ElMessage.error('获取题目详情失败');
@@ -267,15 +391,12 @@ const loadLatestCode = async () => {
   try {
     const res = await getLatestCode(problemId.value, submission.value.language);
     
-    // 检查返回的代码是否有效
     if (res.data && typeof res.data === 'string' && res.data.trim().length > 0) {
       submission.value.code = res.data;
     } else {
-      // 没有保存的代码，使用默认模板
       submission.value.code = codeTemplates[submission.value.language] || '';
     }
   } catch (error) {
-    // 如果获取失败，使用默认模板
     submission.value.code = codeTemplates[submission.value.language] || '';
   }
 };
@@ -321,7 +442,6 @@ const handleSubmit = async () => {
   judgeResult.value = null;
 
   try {
-    // 确保题目ID正确
     submission.value.problemId = problemId.value;
     const res = await submitPracticeCode(submission.value);
     const submissionId = res.data;
@@ -339,7 +459,7 @@ const handleSubmit = async () => {
 
 // 轮询判题结果
 const pollJudgeResult = async (submissionId: number) => {
-  const maxAttempts = 30; // 最多轮询30次
+  const maxAttempts = 30;
   let attempts = 0;
 
   const poll = async () => {
@@ -347,17 +467,15 @@ const pollJudgeResult = async (submissionId: number) => {
       const res = await getSubmissionResult(submissionId);
       const result = res.data;
 
-      // 如果还在判题中，继续轮询
       if (result.status === '0' || result.status === '1') {
         attempts++;
         if (attempts < maxAttempts) {
-          setTimeout(poll, 1000); // 1秒后再次查询
+          setTimeout(poll, 1000);
         } else {
           ElMessage.warning('判题超时，请稍后查看提交记录');
           submitting.value = false;
         }
       } else {
-        // 判题完成
         judgeResult.value = {
           status: result.status,
           errorMessage: result.errorMessage,
@@ -388,10 +506,7 @@ const pollJudgeResult = async (submissionId: number) => {
 // 语言改变时加载对应语言的最近代码
 const handleLanguageChange = async (newLang: string) => {
   submission.value.language = newLang;
-  // 清空判题结果
   judgeResult.value = null;
-  
-  // 加载该语言的最近代码
   await loadLatestCode();
 };
 
@@ -400,10 +515,8 @@ const handleReset = () => {
   submission.value.code = codeTemplates[submission.value.language] || '';
 };
 
-// 语言改变时加载对应语言的最近代码
+// 监听语言变化
 watch(() => submission.value.language, async (newLang) => {
-  // 注意：这里不需要再处理，因为已经通过handleLanguageChange处理了
-  // 但保留watch以防直接修改submission.value.language的情况
   if (newLang) {
     judgeResult.value = null;
   }
@@ -452,150 +565,561 @@ const getStatusType = (status: string): 'success' | 'warning' | 'info' | 'error'
 
 // 初始化
 onMounted(() => {
-  // 从路由参数获取题目ID
   const id = route.params.id;
   
-  // 验证路由参数
   if (!id || id === 'undefined' || id === 'null') {
     ElMessage.error('题目ID无效');
     router.push('/oj/problem');
     return;
   }
   
-  // 设置题目ID
   problemId.value = Number(id);
   
-  // 验证数字是否有效
   if (isNaN(problemId.value) || problemId.value === 0) {
     ElMessage.error('题目ID无效');
     router.push('/oj/problem');
     return;
   }
   
-  // 获取题目详情（会自动加载最近的代码）
   getProblemDetail();
 });
 </script>
 
 <style scoped lang="scss">
-.practice-container {
+.modern-practice-container {
   display: flex;
-  gap: 10px;
-  padding: 10px;
-  height: calc(100vh - 100px);
+  flex-direction: column;
+  height: 100vh;
+  background: #f5f7fa;
+  overflow: hidden;
 
-  .problem-panel {
-    flex: 1;
-    overflow-y: auto;
-  }
-
-  .editor-panel {
-    flex: 1;
-    overflow-y: auto;
-  }
-
-  .problem-header {
+  // 顶部导航栏
+  .practice-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    padding: 16px 24px;
+    background: #ffffff;
+    border-bottom: 1px solid #e4e7ed;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    z-index: 10;
 
-    h2 {
-      margin: 0;
-      font-size: 20px;
-    }
-
-    .problem-tags {
+    .header-left {
       display: flex;
-      gap: 5px;
-    }
-  }
+      align-items: center;
+      gap: 16px;
+      flex: 1;
+      min-width: 0;
 
-  .problem-content {
-    .section {
-      margin: 20px 0;
+      .problem-title-wrapper {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-width: 0;
 
-      h3 {
-        font-size: 16px;
-        margin-bottom: 10px;
-        color: #409eff;
-      }
-
-      .pre-wrap {
-        white-space: pre-wrap;
-        line-height: 1.6;
-      }
-
-      .sample-box {
-        border: 1px solid #dcdfe6;
-        border-radius: 4px;
-        overflow: hidden;
-
-        .sample-label {
-          background: #f5f7fa;
-          padding: 8px 12px;
-          font-weight: bold;
-        }
-
-        pre {
-          padding: 12px;
+        .problem-title {
           margin: 0;
-          background: #fafafa;
-          overflow-x: auto;
+          font-size: 20px;
+          font-weight: 600;
+          color: #303133;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .problem-meta {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          flex-wrap: wrap;
+
+          .difficulty-tag {
+            font-weight: 600;
+          }
+        }
+      }
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      :deep(.el-statistic) {
+        .el-statistic__head {
+          font-size: 12px;
+          color: #909399;
+        }
+        .el-statistic__content {
+          font-size: 18px;
+          font-weight: 600;
+          color: #409eff;
         }
       }
     }
   }
 
-  .code-editor-wrapper {
-    // 编辑器组件自带边框，这里不需要额外样式
-  }
+  // 主内容区
+  .practice-main {
+    display: flex;
+    flex: 1;
+    gap: 16px;
+    padding: 16px;
+    overflow: hidden;
 
-  .judge-result {
-    margin-top: 20px;
-
-    .result-info {
+    // 左侧面板
+    .left-panel {
+      width: 40%;
       display: flex;
       flex-direction: column;
-      gap: 5px;
-      margin-top: 10px;
-    }
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
 
-    .result-error {
-      margin-top: 10px;
-    }
-
-    .test-cases {
-      margin-top: 20px;
-
-      h4 {
-        margin-bottom: 10px;
-      }
-
-      .test-case-title {
+      .problem-tabs {
         display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
+        flex-direction: column;
+        height: 100%;
 
-        .test-case-time {
-          margin-left: auto;
-          color: #909399;
-          font-size: 12px;
+        :deep(.el-tabs__header) {
+          margin: 0;
+          padding: 0 20px;
+          background: #fafafa;
+          border-bottom: 1px solid #e4e7ed;
+          flex-shrink: 0;
+        }
+
+        :deep(.el-tabs__content) {
+          flex: 1;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+
+        :deep(.el-tab-pane) {
+          height: 100%;
+          overflow: hidden;
+          display: flex;
+          flex-direction: column;
+        }
+
+        .tab-label {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 14px;
+        }
+
+        .tab-content {
+          flex: 1;
+          overflow-y: auto;
+          overflow-x: hidden;
+          padding: 20px;
+
+          &::-webkit-scrollbar {
+            width: 6px;
+          }
+
+          &::-webkit-scrollbar-thumb {
+            background: #dcdfe6;
+            border-radius: 3px;
+
+            &:hover {
+              background: #c0c4cc;
+            }
+          }
         }
       }
 
-      .test-case-detail {
-        padding: 10px;
+      .problem-content {
+        // 限制信息
+        .problem-limits {
+          display: flex;
+          gap: 16px;
+          padding: 16px;
+          background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+          border-radius: 8px;
+          margin-bottom: 24px;
 
-        pre {
-          background: #f5f7fa;
-          padding: 10px;
-          border-radius: 4px;
-          overflow-x: auto;
+          .limit-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            color: #ffffff;
+
+            .limit-icon {
+              font-size: 24px;
+              opacity: 0.9;
+            }
+
+            .limit-label {
+              font-size: 12px;
+              opacity: 0.8;
+            }
+
+            .limit-value {
+              font-size: 16px;
+              font-weight: 600;
+            }
+          }
+        }
+
+        // 内容区块
+        .content-section {
+          margin-bottom: 24px;
+
+          .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #303133;
+            margin: 0 0 12px 0;
+            padding-left: 12px;
+            border-left: 4px solid #409eff;
+          }
+
+          .section-body {
+            .pre-wrap {
+              white-space: pre-wrap;
+              line-height: 1.8;
+              color: #606266;
+              font-size: 14px;
+            }
+
+            // 样例容器
+            .sample-container {
+              display: flex;
+              gap: 16px;
+
+              .sample-box {
+                flex: 1;
+                border: 1px solid #e4e7ed;
+                border-radius: 8px;
+                overflow: hidden;
+                background: #fafafa;
+
+                .sample-header {
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  padding: 10px 14px;
+                  background: #f5f7fa;
+                  border-bottom: 1px solid #e4e7ed;
+                  font-weight: 600;
+                  font-size: 13px;
+                  color: #606266;
+                }
+
+                .sample-content {
+                  padding: 14px;
+                  margin: 0;
+                  font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+                  font-size: 13px;
+                  line-height: 1.6;
+                  color: #303133;
+                  overflow-x: auto;
+
+                  &::-webkit-scrollbar {
+                    height: 6px;
+                  }
+
+                  &::-webkit-scrollbar-thumb {
+                    background: #dcdfe6;
+                    border-radius: 3px;
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+
+    // 右侧面板
+    .right-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+
+      .editor-wrapper {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        gap: 16px;
+
+        .editor-section {
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+          overflow: hidden;
+        }
+
+        // 判题结果
+        .result-section {
+          background: #ffffff;
+          border-radius: 8px;
+          box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+          max-height: 50vh;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+
+          .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: #fafafa;
+            border-bottom: 1px solid #e4e7ed;
+
+            .result-title {
+              display: flex;
+              align-items: center;
+              gap: 8px;
+              font-size: 14px;
+              font-weight: 600;
+              color: #303133;
+            }
+          }
+
+          .result-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+
+            &::-webkit-scrollbar {
+              width: 6px;
+            }
+
+            &::-webkit-scrollbar-thumb {
+              background: #dcdfe6;
+              border-radius: 3px;
+
+              &:hover {
+                background: #c0c4cc;
+              }
+            }
+
+            .result-alert {
+              border-radius: 8px;
+
+              :deep(.el-alert__content) {
+                width: 100%;
+              }
+            }
+
+            // 结果统计
+            .result-stats {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+              gap: 16px;
+              margin-top: 16px;
+
+              .stat-item {
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                padding: 12px;
+                background: #f5f7fa;
+                border-radius: 8px;
+
+                .stat-icon {
+                  font-size: 24px;
+                  color: #909399;
+
+                  &.success {
+                    color: #67c23a;
+                  }
+                }
+
+                .stat-content {
+                  display: flex;
+                  flex-direction: column;
+                  gap: 4px;
+
+                  .stat-label {
+                    font-size: 12px;
+                    color: #909399;
+                  }
+
+                  .stat-value {
+                    font-size: 16px;
+                    font-weight: 600;
+                    color: #303133;
+                  }
+                }
+              }
+            }
+
+            // 错误信息
+            .result-error {
+              margin-top: 12px;
+
+              .error-message,
+              .error-cases {
+                margin: 8px 0;
+                font-size: 14px;
+                line-height: 1.6;
+                color: #606266;
+              }
+            }
+
+            // 测试用例
+            .test-cases {
+              margin-top: 20px;
+
+              .test-cases-header {
+                margin-bottom: 12px;
+
+                .test-cases-title {
+                  font-size: 14px;
+                  font-weight: 600;
+                  color: #303133;
+                }
+              }
+
+              .test-cases-collapse {
+                border: 1px solid #e4e7ed;
+                border-radius: 8px;
+
+                :deep(.el-collapse-item__header) {
+                  padding: 0 16px;
+                  height: 48px;
+                  background: #fafafa;
+                  border: none;
+
+                  &:hover {
+                    background: #f5f7fa;
+                  }
+                }
+
+                :deep(.el-collapse-item__content) {
+                  padding: 16px;
+                  background: #ffffff;
+                }
+
+                .test-case-title {
+                  display: flex;
+                  align-items: center;
+                  gap: 12px;
+                  width: 100%;
+
+                  .case-icon {
+                    font-size: 18px;
+
+                    &.success {
+                      color: #67c23a;
+                    }
+
+                    &.error {
+                      color: #f56c6c;
+                    }
+                  }
+
+                  .case-name {
+                    font-weight: 500;
+                    color: #303133;
+                  }
+
+                  .case-time {
+                    margin-left: auto;
+                    font-size: 12px;
+                    color: #909399;
+                  }
+                }
+
+                .test-case-detail {
+                  .case-data {
+                    margin-bottom: 16px;
+
+                    .case-data-label {
+                      font-size: 13px;
+                      font-weight: 600;
+                      color: #606266;
+                      margin-bottom: 8px;
+                    }
+
+                    .case-data-content {
+                      padding: 12px;
+                      background: #f5f7fa;
+                      border: 1px solid #e4e7ed;
+                      border-radius: 6px;
+                      font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+                      font-size: 13px;
+                      line-height: 1.6;
+                      color: #303133;
+                      margin: 0;
+                      overflow-x: auto;
+
+                      &.error {
+                        background: #fef0f0;
+                        border-color: #fbc4c4;
+                        color: #f56c6c;
+                      }
+
+                      &::-webkit-scrollbar {
+                        height: 6px;
+                      }
+
+                      &::-webkit-scrollbar-thumb {
+                        background: #dcdfe6;
+                        border-radius: 3px;
+                      }
+                    }
+                  }
+
+                  .case-error {
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
+                    padding: 12px;
+                    background: #fef0f0;
+                    border: 1px solid #fbc4c4;
+                    border-radius: 6px;
+                    color: #f56c6c;
+                    font-size: 13px;
+                  }
+
+                  .case-passed {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 8px;
+                    padding: 24px;
+                    color: #67c23a;
+                    font-size: 14px;
+                    font-weight: 500;
+
+                    .passed-icon {
+                      font-size: 24px;
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
   }
 }
-</style>
 
+// 动画效果
+.slide-up-enter-active,
+.slide-up-leave-active {
+  transition: all 0.3s ease;
+}
+
+.slide-up-enter-from {
+  transform: translateY(20px);
+  opacity: 0;
+}
+
+.slide-up-leave-to {
+  transform: translateY(-20px);
+  opacity: 0;
+}
+</style>

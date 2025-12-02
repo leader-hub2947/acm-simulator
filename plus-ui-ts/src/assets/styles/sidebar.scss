@@ -3,7 +3,7 @@
 #app {
   .main-container {
     height: 100%;
-    transition: margin-left 0.28s;
+    transition: margin-left 0.28s ease;
     margin-left: $base-sidebar-width;
     position: relative;
   }
@@ -13,35 +13,39 @@
   }
 
   .sidebar-container {
-    -webkit-transition: width 0.28s;
-    transition: width 0.28s;
     width: $base-sidebar-width !important;
     background-color: $base-menu-background;
     height: 100%;
     position: fixed;
-    font-size: 0;
     top: 0;
     bottom: 0;
     left: 0;
     z-index: 1001;
     overflow: hidden;
-    -webkit-box-shadow: 2px 0 6px rgba(0, 21, 41, 0.35);
-    box-shadow: 0 0 8px 0 rgba(0, 0, 0, 0.1);
+    transition: 
+      width 0.28s ease,
+      box-shadow 0.2s ease;
+    box-shadow: var(--sidebar-shadow);
+    border-right: 1px solid $base-menu-border;
 
-    // reset element-ui css
-    .horizontal-collapse-transition {
-      transition:
-        0s width ease-in-out,
-        0s padding-left ease-in-out,
-        0s padding-right ease-in-out;
-    }
-
+    // 滚动区域样式
     .scrollbar-wrapper {
       overflow-x: hidden !important;
     }
 
     .el-scrollbar__bar.is-vertical {
-      right: 0;
+      right: 2px;
+      width: 4px;
+      border-radius: 2px;
+    }
+
+    .el-scrollbar__thumb {
+      background-color: rgba(144, 147, 153, 0.2);
+      border-radius: 2px;
+      
+      &:hover {
+        background-color: rgba(144, 147, 153, 0.4);
+      }
     }
 
     .el-scrollbar {
@@ -50,7 +54,7 @@
 
     &.has-logo {
       .el-scrollbar {
-        height: calc(100% - 50px);
+        height: calc(100% - #{$base-logo-height});
       }
     }
 
@@ -62,173 +66,277 @@
       display: inline-block;
       width: 100%;
       overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s ease;
     }
 
     .svg-icon {
-      margin-right: 16px;
+      width: var(--menu-icon-size);
+      height: var(--menu-icon-size);
+      margin-right: 12px;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
     }
 
     .el-menu {
       border: none;
       height: 100%;
       width: 100% !important;
+      padding: 8px 0;
+      background-color: transparent;
     }
 
-    .el-menu-item,
+    .el-menu-item {
+      height: $base-menu-item-height !important;
+      line-height: $base-menu-item-height !important;
+      padding: var(--menu-item-padding) !important;
+      margin: 0 12px 4px 12px;
+      border-radius: var(--menu-border-radius);
+      font-size: var(--menu-font-size);
+      font-weight: 500;
+      color: $base-menu-color;
+      background-color: transparent;
+      border: none;
+      display: flex;
+      align-items: center;
+      transition: all 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      
+      &:hover {
+        background-color: $base-menu-hover !important;
+        color: $base-menu-color-active;
+      }
+      
+      &.is-active {
+        background-color: $base-menu-active-bg !important;
+        color: $base-menu-color-active !important;
+        font-weight: 600;
+        
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 3px;
+          height: 16px;
+          background-color: $base-menu-color-active;
+          border-radius: 0 2px 2px 0;
+        }
+        
+        .svg-icon {
+          color: $base-menu-color-active;
+        }
+      }
+    }
+    
     .menu-title {
       overflow: hidden !important;
       text-overflow: ellipsis !important;
       white-space: nowrap !important;
+      flex: 1;
+      font-size: var(--menu-font-size);
     }
 
     .el-menu-item .el-menu-tooltip__trigger {
-      display: inline-block !important;
+      display: flex !important;
+      align-items: center;
+      width: 100%;
     }
 
-    // menu hover
-    .theme-dark .sub-menu-title-noDropdown,
-    .theme-dark .el-sub-menu__title {
-      &:hover {
-        background-color: $base-sub-menu-title-hover !important;
+    // 子菜单样式
+    .el-sub-menu {
+      .el-sub-menu__title {
+        height: $base-menu-item-height !important;
+        line-height: $base-menu-item-height !important;
+        padding: var(--menu-item-padding) !important;
+        margin: 0 12px 4px 12px;
+        border-radius: var(--menu-border-radius);
+        font-size: var(--menu-font-size);
+        font-weight: 500;
+        color: $base-menu-color;
+        background-color: transparent;
+        display: flex;
+        align-items: center;
+        transition: all 0.2s ease;
+        
+        &:hover {
+          background-color: $base-menu-hover !important;
+          color: $base-menu-color-active;
+        }
+        
+        .svg-icon {
+          margin-right: 12px;
+        }
+        
+        .el-sub-menu__icon-arrow {
+          margin-left: auto;
+          color: inherit;
+          font-size: 12px;
+          transition: transform 0.3s ease;
+        }
+      }
+      
+      &.is-opened > .el-sub-menu__title {
+        background-color: $base-sub-menu-title-hover;
+        
+        .el-sub-menu__icon-arrow {
+          transform: rotate(180deg);
+        }
+      }
+      
+      &.is-active > .el-sub-menu__title {
+        background-color: $base-menu-active-bg !important;
+        color: $base-menu-color-active !important;
+        font-weight: 600;
       }
     }
-    .sub-menu-title-noDropdown,
-    .el-sub-menu__title {
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.05) !important;
-      }
-    }
-
-    & .theme-dark .is-active > .el-sub-menu__title {
-      color: $base-menu-color-active !important;
-    }
-
-    & .nest-menu .el-sub-menu > .el-sub-menu__title,
-    & .el-sub-menu .el-menu-item {
-      min-width: $base-sidebar-width !important;
-      &:hover {
-        background-color: rgba(0, 0, 0, 0.1) !important;
-      }
-    }
-
-    & .theme-dark .nest-menu .el-sub-menu > .el-sub-menu__title,
-    & .theme-dark .el-sub-menu .el-menu-item {
-      background-color: $base-sub-menu-background !important;
-
-      &:hover {
-        background-color: $base-sub-menu-hover !important;
-      }
-    }
-
-    & .theme-dark .nest-menu .el-sub-menu > .el-sub-menu__title,
-    & .theme-dark .el-menu-item {
-      &:hover {
-        // you can use $sub-menuHover
-        background-color: $base-menu-hover !important;
-      }
-    }
-    & .nest-menu .el-sub-menu > .el-sub-menu__title,
-    & .el-menu-item {
-      &:hover {
-        // you can use $sub-menuHover
-        background-color: rgba(0, 0, 0, 0.04) !important;
+    
+    // 嵌套菜单样式
+    .nest-menu {
+      .el-menu-item {
+        margin-left: 20px;
+        margin-right: 12px;
+        padding-left: 12px !important;
+        position: relative;
       }
     }
   }
 
+  // 折叠状态样式
   .hideSidebar {
     .sidebar-container {
-      width: 54px !important;
+      width: $base-sidebar-collapsed-width !important;
     }
 
     .main-container {
-      margin-left: 54px;
+      margin-left: $base-sidebar-collapsed-width;
+    }
+
+    .el-menu-item {
+      margin: 0 8px 4px 8px !important;
+      padding: 0 !important;
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      
+      .svg-icon {
+        margin: 0 !important;
+      }
+      
+      .menu-title {
+        display: none !important;
+      }
     }
 
     .sub-menu-title-noDropdown {
+      margin: 0 8px 4px 8px !important;
       padding: 0 !important;
-      position: relative;
-
+      display: flex !important;
+      justify-content: center !important;
+      align-items: center !important;
+      
       .el-tooltip {
         padding: 0 !important;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
         .svg-icon {
-          margin-left: 20px;
+          margin: 0 !important;
         }
       }
     }
 
     .el-sub-menu {
-      overflow: hidden;
-
-      & > .el-sub-menu__title {
+      > .el-sub-menu__title {
+        margin: 0 8px 4px 8px !important;
         padding: 0 !important;
+        display: flex !important;
+        justify-content: center !important;
+        align-items: center !important;
 
         .svg-icon {
-          margin-left: 20px;
+          margin: 0 !important;
         }
-      }
-    }
-
-    .el-menu--collapse {
-      .el-sub-menu {
-        & > .el-sub-menu__title {
-          & > span {
-            height: 0;
-            width: 0;
-            overflow: hidden;
-            visibility: hidden;
-            display: inline-block;
-          }
-          & > i {
-            height: 0;
-            width: 0;
-            overflow: hidden;
-            visibility: hidden;
-            display: inline-block;
-          }
+        
+        .menu-title,
+        .el-sub-menu__icon-arrow {
+          display: none !important;
         }
       }
     }
   }
 
-  .el-menu--collapse .el-menu .el-sub-menu {
-    min-width: $base-sidebar-width !important;
-  }
-
-  // mobile responsive
+  // 移动端响应式设计
   .mobile {
     .main-container {
-      margin-left: 0px;
+      margin-left: 0;
     }
 
     .sidebar-container {
-      transition: transform 0.28s;
       width: $base-sidebar-width !important;
+      transition: transform 0.3s ease;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
     }
 
     &.hideSidebar {
       .sidebar-container {
         pointer-events: none;
-        transition-duration: 0.3s;
         transform: translate3d(-$base-sidebar-width, 0, 0);
       }
     }
   }
-
-  .withoutAnimation {
-    .main-container,
-    .sidebar-container {
-      transition: none;
-    }
-  }
 }
 
-// when menu collapsed
-.el-menu--vertical {
-  & > .el-menu {
-    .svg-icon {
-      margin-right: 16px;
+// Logo 区域样式优化
+.sidebar-logo-container {
+  height: $base-logo-height !important;
+  line-height: $base-logo-height !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 16px !important;
+  border-bottom: 1px solid $base-menu-border !important;
+  transition: all 0.3s ease !important;
+  
+  .sidebar-logo-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    text-decoration: none;
+    
+    .sidebar-logo {
+      width: 32px;
+      height: 32px;
+      margin-right: 12px;
+      transition: all 0.3s ease;
+    }
+    
+    .sidebar-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: $base-logo-title-color !important;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: all 0.3s ease;
+    }
+  }
+  
+  &.collapse {
+    .sidebar-logo {
+      margin-right: 0;
+    }
+    
+    .sidebar-title {
+      display: none;
     }
   }
 }

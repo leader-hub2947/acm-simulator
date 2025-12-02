@@ -1,130 +1,126 @@
-// 全局SCSS变量
+// 全局SCSS变量 - 现代化简约设计
 :root {
-  --menuBg: #304156;
-  --menuColor: #bfcbd9;
-  --menuActiveText: #f4f4f5;
-  --menuHover: #263445;
+  // 主菜单 - 浅色主题 (简约白)
+  --menuBg: #ffffff;
+  --menuColor: #5a5a5a;
+  --menuActiveText: #1890ff;
+  --menuHover: #f8f9fa;
+  --menuActiveBg: #e6f7ff;
+  --menuBorder: #f0f0f0;
 
-  --subMenuBg: #1f2d3d;
-  --subMenuActiveText: #f4f4f5;
-  --subMenuHover: #001528;
-  --subMenuTitleHover: #293444;
+  // 子菜单
+  --subMenuBg: #fafafa;
+  --subMenuActiveText: #1890ff;
+  --subMenuHover: #f5f5f5;
+  --subMenuTitleHover: #e6f7ff;
 
+  // 布局
   --fixedHeaderBg: #ffffff;
-  --tableHeaderBg: #f8f8f9;
-  --tableHeaderTextColor: #515a6e;
+  --tableHeaderBg: #f8f9fa;
+  --tableHeaderTextColor: #262626;
 
-  // ele
+  // 边框和分割
   --brder-color: #e8e8e8;
+  --sidebar-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.06);
 
-  // 添加 tag 相关变量
+  // 标签
   --tags-view-active-bg: var(--el-color-primary);
   --tags-view-active-border-color: var(--el-color-primary);
+
+  // 新增设计变量
+  --menu-item-height: 44px;
+  --menu-item-padding: 12px 16px;
+  --menu-font-size: 13px;
+  --menu-icon-size: 16px;
+  --menu-border-radius: 8px;
+  --logo-height: 60px;
 }
 
 html.dark {
-  --menuBg: #1d1e1f;
-  --menuColor: #bfcbd9;
-  --menuActiveText: #f4f4f5;
-  --menuHover: #171819;
+  // 主菜单 - 深色主题
+  --menuBg: #1f1f1f;
+  --menuColor: #a8a8a8;
+  --menuActiveText: #1890ff;
+  --menuHover: #2a2a2a;
+  --menuActiveBg: #1a3a5f;
+  --menuBorder: #333333;
 
-  --subMenuBg: #1d1e1f;
-  --subMenuActiveText: #1d1e1f;
-  --subMenuHover: #171819;
-  --subMenuTitleHover: #171819;
+  // 子菜单
+  --subMenuBg: #262626;
+  --subMenuActiveText: #1890ff;
+  --subMenuHover: #303030;
+  --subMenuTitleHover: #1a3a5f;
 
-  --fixedHeaderBg: #171819;
+  // 布局
+  --fixedHeaderBg: #1f1f1f;
   --tableHeaderBg: var(--el-bg-color);
   --tableHeaderTextColor: var(--el-text-color);
 
-  // 覆盖ele 高亮当前行的标准暗色
-  .el-tree-node__content {
-    --el-color-primary-light-9: #262727;
-  }
-
-  .el-button--primary {
-    --el-button-bg-color: var(--el-color-primary-dark-6);
-    --el-button-border-color: var(--el-color-primary-light-2);
-  }
-
-  .el-switch {
-    --el-switch-on-color: var(--el-color-primary-dark-6);
-    --el-switch-border-color: var(--el-color-primary-light-2);
-  }
-
-  .el-tag--primary {
-    --el-tag-bg-color: var(--el-color-primary-dark-6);
-    --el-tag-border-color: var(--el-color-primary-light-2);
-  }
-
-  // 在深色模式下使用更深的颜色
-  --tags-view-active-bg: var(--el-color-primary-dark-6);
-  --tags-view-active-border-color: var(--el-color-primary-light-2);
-  // vxe-table 主题
-  --vxe-font-color: #98989e;
-  --vxe-primary-color: #2c7ecf;
-  --vxe-icon-background-color: #98989e;
-  --vxe-table-font-color: #98989e;
-  --vxe-table-resizable-color: #95969a;
-  --vxe-table-header-background-color: #28282a;
-  --vxe-table-body-background-color: #151518;
-  --vxe-table-background-color: #4a5663;
-  --vxe-table-border-width: 1px;
-  --vxe-table-border-color: #37373a;
-  --vxe-toolbar-background-color: #37373a;
-
-  // ele
-  --brder-color: #37373a;
+  // 边框和分割
+  --brder-color: #333333;
+  --sidebar-shadow: 0 2px 16px 0 rgba(0, 0, 0, 0.3);
 }
 
 // base color
-$blue: #324157;
-$light-blue: #3a71a8;
-$red: #c03639;
-$pink: #e65d6e;
-$green: #30b08f;
-$tiffany: #4ab7bd;
-$yellow: #fec171;
-$panGreen: #30b08f;
+$blue: #1890ff;
+$light-blue: #40a9ff;
+$red: #f5222d;
+$pink: #eb2f96;
+$green: #52c41a;
+$tiffany: #13c2c2;
+$yellow: #faad14;
+$panGreen: #52c41a;
 
-// 默认菜单主题风格
+// 菜单主题风格变量
 $base-menu-color: var(--menuColor);
 $base-menu-hover: var(--menuHover);
 $base-menu-color-active: var(--menuActiveText);
 $base-menu-background: var(--menuBg);
-$base-logo-title-color: #ffffff;
+$base-menu-active-bg: var(--menuActiveBg);
+$base-menu-border: var(--menuBorder);
 
-$base-menu-light-color: rgba(0, 0, 0, 0.7);
-$base-menu-light-background: #ffffff;
-$base-logo-light-title-color: #001529;
+// Logo 颜色
+$base-logo-title-color: #262626;
+$base-logo-light-title-color: #262626;
 
+// 浅色菜单
+$base-menu-light-color: var(--menuColor);
+$base-menu-light-background: var(--menuBg);
+
+// 子菜单
 $base-sub-menu-background: var(--subMenuBg);
 $base-sub-menu-hover: var(--subMenuHover);
 $base-sub-menu-title-hover: var(--subMenuTitleHover);
+
 // 表单头背景色和标题颜色
 $fixed-header-bg: var(--fixedHeaderBg);
 $table-header-bg: var(--tableHeaderBg);
 $table-header-text-color: var(--tableHeaderTextColor);
 
-$--color-primary: #409eff;
-$--color-success: #67c23a;
-$--color-warning: #e6a23c;
-$--color-danger: #f56c6c;
-$--color-info: #909399;
+$--color-primary: #1890ff;
+$--color-success: #52c41a;
+$--color-warning: #faad14;
+$--color-danger: #f5222d;
+$--color-info: #8c8c8c;
 
-$base-sidebar-width: 200px;
+// 尺寸变量
+$base-sidebar-width: 240px;
+$base-sidebar-collapsed-width: 64px;
+$base-menu-item-height: var(--menu-item-height);
+$base-logo-height: var(--logo-height);
 
-// the :export directive is the magic sauce for webpack
-// https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+// webpack导出变量
 :export {
   menuColor: $base-menu-color;
   menuLightColor: $base-menu-light-color;
   menuColorActive: $base-menu-color-active;
   menuBackground: $base-menu-background;
   menuLightBackground: $base-menu-light-background;
+  menuActiveBg: $base-menu-active-bg;
   subMenuBackground: $base-sub-menu-background;
   subMenuHover: $base-sub-menu-hover;
   sideBarWidth: $base-sidebar-width;
+  sideBarCollapsedWidth: $base-sidebar-collapsed-width;
   logoTitleColor: $base-logo-title-color;
   logoLightTitleColor: $base-logo-light-title-color;
   primaryColor: $--color-primary;

@@ -12,9 +12,14 @@
           {{ getLanguageLabel(scope.row.language) }}
         </template>
       </el-table-column>
-      <el-table-column label="状态" align="center" width="100">
+      <el-table-column label="状态" align="center" width="120">
         <template #default="scope">
-          <el-tag :type="getStatusType(scope.row.status)" size="small">
+          <el-tag 
+            :type="getStatusType(scope.row.status)" 
+            size="default"
+            effect="dark"
+            class="status-tag"
+          >
             {{ getStatusLabel(scope.row.status) }}
           </el-tag>
         </template>
@@ -72,7 +77,12 @@
             {{ getLanguageLabel(currentSubmission.language) }}
           </el-descriptions-item>
           <el-descriptions-item label="状态">
-            <el-tag :type="getStatusType(currentSubmission.status)" size="small">
+            <el-tag 
+              :type="getStatusType(currentSubmission.status)" 
+              size="default"
+              effect="dark"
+              class="status-tag"
+            >
               {{ getStatusLabel(currentSubmission.status) }}
             </el-tag>
           </el-descriptions-item>
@@ -179,6 +189,73 @@ defineExpose({
 
 <style scoped lang="scss">
 .submission-list {
+  // 状态标签优化
+  :deep(.status-tag) {
+    font-weight: 600;
+    font-size: 13px;
+    padding: 0 12px;
+    height: 26px;
+    line-height: 24px;
+    border: none;
+    letter-spacing: 0.3px;
+    
+    // 成功状态
+    &.el-tag--success {
+      background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(103, 194, 58, 0.3);
+    }
+    
+    // 危险状态（错误）
+    &.el-tag--danger {
+      background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(245, 108, 108, 0.3);
+    }
+    
+    // 信息状态（待判题、判题中）
+    &.el-tag--info {
+      background: linear-gradient(135deg, #909399 0%, #b1b3b8 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(144, 147, 153, 0.3);
+    }
+    
+    // 警告状态
+    &.el-tag--warning {
+      background: linear-gradient(135deg, #e6a23c 0%, #f0b95c 100%);
+      color: #ffffff;
+      box-shadow: 0 2px 4px rgba(230, 162, 60, 0.3);
+    }
+  }
+
+  // 表格样式优化
+  :deep(.el-table) {
+    .el-table__cell {
+      padding: 12px 0;
+    }
+    
+    // 表头样式
+    thead {
+      .el-table__cell {
+        background: #fafafa;
+        color: #606266;
+        font-weight: 600;
+        font-size: 13px;
+      }
+    }
+    
+    // 表格行样式
+    tbody {
+      .el-table__row {
+        transition: all 0.2s;
+        
+        &:hover {
+          background: #f5f7fa;
+        }
+      }
+    }
+  }
+
   .code-info {
     margin-bottom: 20px;
   }
@@ -187,8 +264,22 @@ defineExpose({
     max-height: 500px;
     overflow-y: auto;
     background: #f5f7fa;
-    border-radius: 4px;
-    padding: 10px;
+    border-radius: 6px;
+    padding: 16px;
+    border: 1px solid #e4e7ed;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #dcdfe6;
+      border-radius: 3px;
+
+      &:hover {
+        background: #c0c4cc;
+      }
+    }
 
     pre {
       margin: 0;
@@ -196,13 +287,18 @@ defineExpose({
       code {
         font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
         font-size: 14px;
-        line-height: 1.5;
+        line-height: 1.6;
+        color: #303133;
       }
     }
   }
 
   .error-message {
     margin-top: 20px;
+    
+    :deep(.el-alert) {
+      border-radius: 6px;
+    }
   }
 }
 </style>

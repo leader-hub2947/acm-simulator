@@ -1,0 +1,343 @@
+/**
+ * 学生考试页面 - 现代化样式
+ */
+
+.student-exam-container {
+  padding: 20px;
+  background: #f5f7fa;
+  min-height: calc(100vh - 84px);
+
+  // 自定义滚动条
+  * {
+    &::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #dcdfe6;
+      border-radius: 4px;
+      transition: background 0.2s;
+
+      &:hover {
+        background: #c0c4cc;
+      }
+    }
+  }
+
+  // 主卡片样式
+  .exam-main-card {
+    border-radius: 12px;
+    border: none;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+
+    .el-card__header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-bottom: none;
+      padding: 24px 30px;
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+
+        .header-title {
+          display: flex;
+          align-items: center;
+          color: #fff;
+          font-size: 20px;
+          font-weight: 600;
+
+          .el-icon {
+            margin-right: 10px;
+            font-size: 24px;
+          }
+        }
+      }
+    }
+
+    .el-card__body {
+      padding: 0;
+    }
+  }
+
+  // 标签页样式
+  .exam-tabs {
+    :deep(.el-tabs__header) {
+      margin: 0;
+      background: #fff;
+      padding: 0 30px;
+      border-bottom: 2px solid #f0f0f0;
+    }
+
+    :deep(.el-tabs__nav-wrap::after) {
+      display: none;
+    }
+
+    :deep(.el-tabs__item) {
+      height: 56px;
+      line-height: 56px;
+      font-size: 15px;
+      font-weight: 500;
+      color: #606266;
+      padding: 0 24px;
+      transition: all 0.3s;
+
+      &:hover {
+        color: #667eea;
+      }
+
+      &.is-active {
+        color: #667eea;
+        font-weight: 600;
+      }
+    }
+
+    :deep(.el-tabs__active-bar) {
+      height: 3px;
+      background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+      border-radius: 2px 2px 0 0;
+    }
+
+    :deep(.el-tabs__content) {
+      padding: 24px 30px;
+    }
+  }
+
+  // 表格样式
+  .exam-table {
+    :deep(.el-table) {
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #ebeef5;
+
+      th.el-table__cell {
+        background: #f8f9fa;
+        color: #606266;
+        font-weight: 600;
+        font-size: 14px;
+        padding: 16px 0;
+        border-bottom: 2px solid #ebeef5;
+      }
+
+      td.el-table__cell {
+        padding: 20px 0;
+        font-size: 14px;
+      }
+
+      .el-table__row {
+        transition: all 0.2s;
+
+        &:hover {
+          background: #f8f9ff !important;
+        }
+      }
+
+      .el-table__empty-block {
+        padding: 60px 0;
+      }
+    }
+
+    // 考试名称列样式
+    .exam-name-cell {
+      .exam-tags {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+        flex-wrap: wrap;
+      }
+
+      .exam-title {
+        font-weight: 600;
+        font-size: 15px;
+        color: #303133;
+        line-height: 1.5;
+      }
+    }
+
+    // 时间列样式
+    .exam-time-cell {
+      .time-item {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 6px;
+        color: #606266;
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+
+        .el-icon {
+          margin-right: 6px;
+          color: #909399;
+        }
+      }
+
+      .duration-text {
+        color: #909399;
+        font-size: 13px;
+      }
+    }
+
+    // 教师列样式
+    .teacher-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #606266;
+
+      .el-icon {
+        margin-right: 6px;
+        color: #909399;
+      }
+    }
+
+    // 状态列样式
+    .status-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+
+      .score-text {
+        font-size: 16px;
+        font-weight: 600;
+        color: #667eea;
+        
+        .score-number {
+          font-size: 20px;
+          margin: 0 2px;
+        }
+      }
+    }
+
+    // 操作按钮样式
+    .action-buttons {
+      .el-button {
+        border-radius: 6px;
+        font-weight: 500;
+        padding: 8px 20px;
+        transition: all 0.3s;
+
+        &:not(.is-disabled):hover {
+          transform: translateY(-2px);
+          box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        &.is-disabled {
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+
+  // 标签样式增强
+  .el-tag {
+    border-radius: 4px;
+    font-weight: 500;
+    padding: 0 12px;
+    height: 26px;
+    line-height: 24px;
+    border: none;
+
+    &.el-tag--primary {
+      background: linear-gradient(135deg, #409eff 0%, #66b1ff 100%);
+      color: #fff;
+    }
+
+    &.el-tag--success {
+      background: linear-gradient(135deg, #67c23a 0%, #85ce61 100%);
+      color: #fff;
+    }
+
+    &.el-tag--warning {
+      background: linear-gradient(135deg, #e6a23c 0%, #f0b95c 100%);
+      color: #fff;
+    }
+
+    &.el-tag--danger {
+      background: linear-gradient(135deg, #f56c6c 0%, #f78989 100%);
+      color: #fff;
+    }
+
+    &.el-tag--info {
+      background: #f4f4f5;
+      border: 1px solid #e9e9eb;
+      color: #909399;
+    }
+  }
+
+  // 分页样式
+  .pagination-container {
+    margin-top: 24px;
+    padding: 20px 0;
+    display: flex;
+    justify-content: center;
+  }
+
+  // 空状态样式
+  .empty-state {
+    padding: 80px 0;
+    text-align: center;
+
+    .empty-icon {
+      font-size: 80px;
+      color: #dcdfe6;
+      margin-bottom: 20px;
+    }
+
+    .empty-text {
+      font-size: 16px;
+      color: #909399;
+      margin-bottom: 8px;
+    }
+
+    .empty-subtext {
+      font-size: 14px;
+      color: #c0c4cc;
+    }
+  }
+
+  // 加载状态
+  .loading-container {
+    padding: 100px 0;
+    text-align: center;
+  }
+
+  // 响应式设计
+  @media (max-width: 768px) {
+    padding: 10px;
+
+    .exam-main-card {
+      .el-card__header {
+        padding: 16px 20px;
+
+        .header-title {
+          font-size: 18px;
+        }
+      }
+    }
+
+    .exam-tabs {
+      :deep(.el-tabs__header) {
+        padding: 0 20px;
+      }
+
+      :deep(.el-tabs__item) {
+        padding: 0 16px;
+        font-size: 14px;
+      }
+
+      :deep(.el-tabs__content) {
+        padding: 16px 20px;
+      }
+    }
+  }
+}
+
