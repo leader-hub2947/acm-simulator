@@ -628,6 +628,6 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
-@import '@/assets/styles/student-exam.scss';
+@use '@/assets/styles/student-exam.scss';
 </style>
 

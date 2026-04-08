@@ -127,7 +127,7 @@
 
 <script lang="ts" setup name="ExamRoom">
 import { getExam, getExamProblems, getExamStatus, startExam, submitExam } from '@/api/oj/exam';
-import { submitCode as submitProblemCode } from '@/api/oj/practice';
+import { submitPracticeCode as submitProblemCode } from '@/api/oj/practice';
 import type { ExamVO, ExamProblemVO } from '@/api/oj/exam/types';
 
 const { proxy } = getCurrentInstance() as ComponentInternalInstance;
