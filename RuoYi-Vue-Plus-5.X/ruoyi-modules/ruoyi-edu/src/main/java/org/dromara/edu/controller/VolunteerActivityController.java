@@ -16,6 +16,7 @@ import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.web.core.BaseController;
 import org.dromara.edu.domain.bo.VolunteerActivityBo;
+import org.dromara.edu.domain.vo.UserExtVo;
 import org.dromara.edu.domain.vo.VolunteerActivityVo;
 import org.dromara.edu.service.IVolunteerActivityService;
 import org.springframework.validation.annotation.Validated;
@@ -44,6 +45,14 @@ public class VolunteerActivityController extends BaseController {
     @GetMapping("/list")
     public TableDataInfo<VolunteerActivityVo> list(VolunteerActivityBo bo, PageQuery pageQuery) {
         return volunteerActivityService.queryPageList(bo, pageQuery);
+    }
+
+    /**
+     * 获取志愿时长完成情况
+     */
+    @GetMapping("/getVolunteerHours")
+    public UserExtVo getVolunteerHours() {
+        return volunteerActivityService.getVolunteerHours();
     }
 
     /**
@@ -117,5 +126,4 @@ public class VolunteerActivityController extends BaseController {
     public TableDataInfo<VolunteerActivityVo> availableList(PageQuery pageQuery) {
         return volunteerActivityService.queryAvailableActivities(pageQuery);
     }
-
 }

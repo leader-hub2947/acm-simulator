@@ -14,6 +14,7 @@ import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.edu.domain.VolunteerActivity;
 import org.dromara.edu.domain.VolunteerRegistration;
 import org.dromara.edu.domain.bo.VolunteerRegistrationBo;
+import org.dromara.edu.domain.vo.VolunteerParticipationVo;
 import org.dromara.edu.domain.vo.VolunteerRegistrationVo;
 import org.dromara.edu.mapper.VolunteerActivityMapper;
 import org.dromara.edu.mapper.VolunteerRegistrationMapper;
@@ -313,6 +314,15 @@ public class VolunteerRegistrationServiceImpl implements IVolunteerRegistrationS
         
         Page<VolunteerRegistrationVo> result = baseMapper.selectRegistrationVoPage(pageQuery.build(), wrapper);
         return TableDataInfo.build(result);
+    }
+
+    /**
+     * 查询当前用户已结束活动的参与记录
+     */
+    @Override
+    public List<VolunteerParticipationVo> queryFinishedParticipations() {
+        Long userId = LoginHelper.getUserId();
+        return baseMapper.selectFinishedParticipations(userId);
     }
 
 }

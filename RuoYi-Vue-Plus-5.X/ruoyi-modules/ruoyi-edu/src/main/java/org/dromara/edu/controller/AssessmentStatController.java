@@ -39,7 +39,7 @@ public class AssessmentStatController extends BaseController {
      * - 教师：查看自己辅导班级的学生
      * - 学生：查看自己班级的学生
      */
-    @SaCheckPermission("edu:assessment:stat:list")
+//    @SaCheckPermission("edu:assessment:stat:list")
     @GetMapping("/ranking")
     public TableDataInfo<AssessmentStatVo> ranking(
         @RequestParam(required = false) String college,

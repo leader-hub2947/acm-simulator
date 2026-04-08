@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Param;
 import org.dromara.common.mybatis.core.mapper.BaseMapperPlus;
 import org.dromara.edu.domain.VolunteerRegistration;
+import org.dromara.edu.domain.vo.VolunteerParticipationVo;
 import org.dromara.edu.domain.vo.VolunteerRegistrationVo;
 
 import java.util.List;
@@ -32,5 +33,10 @@ public interface VolunteerRegistrationMapper extends BaseMapperPlus<VolunteerReg
      * 分页查询报名列表（带关联）
      */
     Page<VolunteerRegistrationVo> selectRegistrationVoPage(Page<VolunteerRegistration> page, @Param(Constants.WRAPPER) Wrapper<VolunteerRegistration> queryWrapper);
+
+    /**
+     * 查询当前用户已结束活动的参与记录
+     */
+    List<VolunteerParticipationVo> selectFinishedParticipations(@Param("userId") Long userId);
 
 }

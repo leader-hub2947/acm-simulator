@@ -16,6 +16,7 @@ import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.common.web.core.BaseController;
 import org.dromara.edu.domain.bo.VolunteerRegistrationBo;
+import org.dromara.edu.domain.vo.VolunteerParticipationVo;
 import org.dromara.edu.domain.vo.VolunteerRegistrationVo;
 import org.dromara.edu.service.IVolunteerRegistrationService;
 import org.springframework.validation.annotation.Validated;
@@ -93,7 +94,7 @@ public class VolunteerRegistrationController extends BaseController {
     /**
      * 删除志愿活动报名
      */
-    @SaCheckPermission("edu:volunteer:registration:remove")
+//    @SaCheckPermission("edu:volunteer:registration:remove")
     @Log(title = "志愿活动报名", businessType = BusinessType.DELETE)
     @DeleteMapping("/{ids}")
     public R<Void> remove(@NotEmpty(message = "主键不能为空")
@@ -127,8 +128,8 @@ public class VolunteerRegistrationController extends BaseController {
     @SaCheckPermission("edu:volunteer:registration:audit")
     @Log(title = "志愿活动报名审核", businessType = BusinessType.UPDATE)
     @PutMapping("/audit/{id}")
-    public R<Void> audit(@PathVariable Long id, 
-                        @RequestParam String status, 
+    public R<Void> audit(@PathVariable Long id,
+                        @RequestParam String status,
                         @RequestParam(required = false) String auditReason) {
         return toAjax(volunteerRegistrationService.auditRegistration(id, status, auditReason));
     }
@@ -139,7 +140,7 @@ public class VolunteerRegistrationController extends BaseController {
     @SaCheckPermission("edu:volunteer:registration:edit")
     @Log(title = "志愿活动时长更新", businessType = BusinessType.UPDATE)
     @PutMapping("/duration/{id}")
-    public R<Void> updateDuration(@PathVariable Long id, 
+    public R<Void> updateDuration(@PathVariable Long id,
                                   @RequestParam BigDecimal duration,
                                   @RequestParam String isParticipated) {
         return toAjax(volunteerRegistrationService.updateActualDuration(id, duration, isParticipated));
@@ -151,7 +152,7 @@ public class VolunteerRegistrationController extends BaseController {
     @SaCheckPermission("edu:volunteer:registration:edit")
     @Log(title = "志愿活动批量时长更新", businessType = BusinessType.UPDATE)
     @PostMapping("/batchDuration/{activityId}")
-    public R<Void> batchUpdateDuration(@PathVariable Long activityId, 
+    public R<Void> batchUpdateDuration(@PathVariable Long activityId,
                                        @RequestParam BigDecimal duration) {
         return toAjax(volunteerRegistrationService.batchUpdateActualDuration(activityId, duration));
     }
@@ -171,6 +172,14 @@ public class VolunteerRegistrationController extends BaseController {
     @GetMapping("/pending")
     public TableDataInfo<VolunteerRegistrationVo> pendingAudit(PageQuery pageQuery) {
         return volunteerRegistrationService.queryPendingAudit(pageQuery);
+    }
+
+    /**
+     * 查询当前用户已结束活动的参与记录
+     */
+    @GetMapping("/finished")
+    public R<List<VolunteerParticipationVo>> finishedParticipations() {
+        return R.ok(volunteerRegistrationService.queryFinishedParticipations());
     }
 
 }

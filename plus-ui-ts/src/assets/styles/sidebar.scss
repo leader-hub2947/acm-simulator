@@ -3,9 +3,21 @@
 #app {
   .main-container {
     height: 100%;
-    transition: margin-left 0.28s ease;
+    transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     margin-left: $base-sidebar-width;
     position: relative;
+    
+    &::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.08), transparent);
+      z-index: 1;
+      pointer-events: none;
+    }
   }
 
   .sidebarHide {
@@ -14,7 +26,8 @@
 
   .sidebar-container {
     width: $base-sidebar-width !important;
-    background-color: $base-menu-background;
+    background: linear-gradient(180deg, $base-menu-background 0%, rgba($base-menu-background, 0.98) 100%);
+    backdrop-filter: blur(10px);
     height: 100%;
     position: fixed;
     top: 0;
@@ -23,28 +36,45 @@
     z-index: 1001;
     overflow: hidden;
     transition: 
-      width 0.28s ease,
-      box-shadow 0.2s ease;
-    box-shadow: var(--sidebar-shadow);
-    border-right: 1px solid $base-menu-border;
+      width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+      box-shadow 0.3s ease,
+      transform 0.3s ease;
+    box-shadow: 
+      0 4px 20px rgba(0, 0, 0, 0.08),
+      0 1px 3px rgba(0, 0, 0, 0.1);
+    border-right: 1px solid rgba($base-menu-border, 0.6);
+    
+    // 添加顶部装饰线
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba($base-menu-color-active, 0.3), transparent);
+      z-index: 2;
+    }
 
-    // 滚动区域样式
+    // 滚动区域样式优化
     .scrollbar-wrapper {
       overflow-x: hidden !important;
+      padding: 4px 0;
     }
 
     .el-scrollbar__bar.is-vertical {
-      right: 2px;
-      width: 4px;
-      border-radius: 2px;
-    }
-
-    .el-scrollbar__thumb {
-      background-color: rgba(144, 147, 153, 0.2);
-      border-radius: 2px;
+      right: 3px;
+      width: 3px;
+      border-radius: 3px;
       
-      &:hover {
-        background-color: rgba(144, 147, 153, 0.4);
+      .el-scrollbar__thumb {
+        background: linear-gradient(180deg, rgba($base-menu-color-active, 0.3), rgba($base-menu-color-active, 0.1));
+        border-radius: 3px;
+        transition: all 0.3s ease;
+        
+        &:hover {
+          background: linear-gradient(180deg, rgba($base-menu-color-active, 0.5), rgba($base-menu-color-active, 0.2));
+        }
       }
     }
 
@@ -68,30 +98,38 @@
       overflow: hidden;
       text-decoration: none;
       color: inherit;
-      transition: all 0.2s ease;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     .svg-icon {
       width: var(--menu-icon-size);
       height: var(--menu-icon-size);
-      margin-right: 12px;
+      margin-right: 14px;
       flex-shrink: 0;
-      transition: all 0.2s ease;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.1));
     }
 
     .el-menu {
       border: none;
       height: 100%;
       width: 100% !important;
-      padding: 8px 0;
+      padding: 12px 0;
       background-color: transparent;
+      
+      // 添加菜单项之间的微妙分隔
+      .el-menu-item + .el-menu-item,
+      .el-sub-menu + .el-menu-item,
+      .el-menu-item + .el-sub-menu {
+        margin-top: 2px;
+      }
     }
 
     .el-menu-item {
       height: $base-menu-item-height !important;
       line-height: $base-menu-item-height !important;
       padding: var(--menu-item-padding) !important;
-      margin: 0 12px 4px 12px;
+      margin: 0 16px 6px 16px;
       border-radius: var(--menu-border-radius);
       font-size: var(--menu-font-size);
       font-weight: 500;
@@ -100,34 +138,68 @@
       border: none;
       display: flex;
       align-items: center;
-      transition: all 0.2s ease;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
       position: relative;
       overflow: hidden;
       
+      // 添加悬停效果
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba($base-menu-hover, 0.6), transparent);
+        transition: left 0.5s ease;
+        z-index: -1;
+      }
+      
       &:hover {
-        background-color: $base-menu-hover !important;
+        background: linear-gradient(135deg, $base-menu-hover 0%, rgba($base-menu-hover, 0.8) 100%) !important;
         color: $base-menu-color-active;
+        transform: translateX(2px);
+        box-shadow: 
+          0 2px 8px rgba($base-menu-color-active, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        
+        &::before {
+          left: 100%;
+        }
+        
+        .svg-icon {
+          transform: scale(1.05);
+          filter: drop-shadow(0 2px 4px rgba($base-menu-color-active, 0.3));
+        }
       }
       
       &.is-active {
-        background-color: $base-menu-active-bg !important;
+        background: linear-gradient(135deg, $base-menu-active-bg 0%, rgba($base-menu-active-bg, 0.9) 100%) !important;
         color: $base-menu-color-active !important;
         font-weight: 600;
+        transform: translateX(0);
+        box-shadow: 
+          0 4px 12px rgba($base-menu-color-active, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
         
-        &::before {
+        // 活跃状态左侧装饰条
+        &::after {
           content: '';
           position: absolute;
           left: 0;
           top: 50%;
           transform: translateY(-50%);
-          width: 3px;
-          height: 16px;
-          background-color: $base-menu-color-active;
+          width: 4px;
+          height: 60%;
+          background: linear-gradient(180deg, $base-menu-color-active, rgba($base-menu-color-active, 0.6));
           border-radius: 0 2px 2px 0;
+          box-shadow: 0 0 8px rgba($base-menu-color-active, 0.4);
         }
         
         .svg-icon {
           color: $base-menu-color-active;
+          transform: scale(1.1);
+          filter: drop-shadow(0 2px 4px rgba($base-menu-color-active, 0.4));
         }
       }
     }
@@ -138,6 +210,8 @@
       white-space: nowrap !important;
       flex: 1;
       font-size: var(--menu-font-size);
+      font-weight: inherit;
+      letter-spacing: 0.2px;
     }
 
     .el-menu-item .el-menu-tooltip__trigger {
@@ -146,13 +220,13 @@
       width: 100%;
     }
 
-    // 子菜单样式
+    // 子菜单样式优化
     .el-sub-menu {
       .el-sub-menu__title {
         height: $base-menu-item-height !important;
         line-height: $base-menu-item-height !important;
         padding: var(--menu-item-padding) !important;
-        margin: 0 12px 4px 12px;
+        margin: 0 16px 6px 16px;
         border-radius: var(--menu-border-radius);
         font-size: var(--menu-font-size);
         font-weight: 500;
@@ -160,55 +234,99 @@
         background-color: transparent;
         display: flex;
         align-items: center;
-        transition: all 0.2s ease;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
         
         &:hover {
-          background-color: $base-menu-hover !important;
+          background: linear-gradient(135deg, $base-menu-hover 0%, rgba($base-menu-hover, 0.8) 100%) !important;
           color: $base-menu-color-active;
+          transform: translateX(2px);
+          box-shadow: 
+            0 2px 8px rgba($base-menu-color-active, 0.15),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         
         .svg-icon {
-          margin-right: 12px;
+          margin-right: 14px;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
         
         .el-sub-menu__icon-arrow {
           margin-left: auto;
           color: inherit;
           font-size: 12px;
-          transition: transform 0.3s ease;
+          transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+          font-weight: 300;
         }
       }
       
       &.is-opened > .el-sub-menu__title {
-        background-color: $base-sub-menu-title-hover;
+        background: linear-gradient(135deg, $base-sub-menu-title-hover 0%, rgba($base-sub-menu-title-hover, 0.9) 100%) !important;
+        color: $base-menu-color-active !important;
+        box-shadow: 
+          0 2px 8px rgba($base-menu-color-active, 0.15),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
         
         .el-sub-menu__icon-arrow {
-          transform: rotate(180deg);
+          transform: rotate(180deg) scale(1.1);
+          color: $base-menu-color-active;
         }
       }
       
       &.is-active > .el-sub-menu__title {
-        background-color: $base-menu-active-bg !important;
+        background: linear-gradient(135deg, $base-menu-active-bg 0%, rgba($base-menu-active-bg, 0.9) 100%) !important;
         color: $base-menu-color-active !important;
         font-weight: 600;
+        box-shadow: 
+          0 4px 12px rgba($base-menu-color-active, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
       }
     }
     
-    // 嵌套菜单样式
+    // 嵌套菜单样式优化
     .nest-menu {
       .el-menu-item {
-        margin-left: 20px;
-        margin-right: 12px;
-        padding-left: 12px !important;
+        margin-left: 24px;
+        margin-right: 16px;
+        padding-left: 16px !important;
         position: relative;
+        border-radius: calc(var(--menu-border-radius) - 2px);
+        
+        &::before {
+          content: '';
+          position: absolute;
+          left: 0;
+          top: 50%;
+          transform: translateY(-50%);
+          width: 2px;
+          height: 0;
+          background: linear-gradient(180deg, $base-menu-color-active, transparent);
+          transition: height 0.3s ease;
+          border-radius: 1px;
+        }
+        
+        &:hover::before,
+        &.is-active::before {
+          height: 60%;
+        }
+        
+        &.is-active {
+          &::before {
+            height: 100%;
+            box-shadow: 0 0 6px rgba($base-menu-color-active, 0.4);
+          }
+        }
       }
     }
   }
 
-  // 折叠状态样式
+  // 折叠状态样式优化
   .hideSidebar {
     .sidebar-container {
       width: $base-sidebar-collapsed-width !important;
+      box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.12),
+        0 1px 3px rgba(0, 0, 0, 0.15);
     }
 
     .main-container {
@@ -216,27 +334,42 @@
     }
 
     .el-menu-item {
-      margin: 0 8px 4px 8px !important;
+      margin: 0 10px 6px 10px !important;
       padding: 0 !important;
       display: flex !important;
       justify-content: center !important;
       align-items: center !important;
+      border-radius: 10px !important;
       
       .svg-icon {
         margin: 0 !important;
+        transform: scale(1.1);
       }
       
       .menu-title {
         display: none !important;
       }
+      
+      &:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba($base-menu-color-active, 0.3);
+      }
+      
+      &.is-active {
+        transform: scale(1.08);
+        box-shadow: 
+          0 6px 16px rgba($base-menu-color-active, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
     }
 
     .sub-menu-title-noDropdown {
-      margin: 0 8px 4px 8px !important;
+      margin: 0 10px 6px 10px !important;
       padding: 0 !important;
       display: flex !important;
       justify-content: center !important;
       align-items: center !important;
+      border-radius: 10px !important;
       
       .el-tooltip {
         padding: 0 !important;
@@ -247,20 +380,35 @@
 
         .svg-icon {
           margin: 0 !important;
+          transform: scale(1.1);
         }
+      }
+      
+      &:hover {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba($base-menu-color-active, 0.3);
+      }
+      
+      &.is-active {
+        transform: scale(1.08);
+        box-shadow: 
+          0 6px 16px rgba($base-menu-color-active, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
       }
     }
 
     .el-sub-menu {
       > .el-sub-menu__title {
-        margin: 0 8px 4px 8px !important;
+        margin: 0 10px 6px 10px !important;
         padding: 0 !important;
         display: flex !important;
         justify-content: center !important;
         align-items: center !important;
+        border-radius: 10px !important;
 
         .svg-icon {
           margin: 0 !important;
+          transform: scale(1.1);
         }
         
         .menu-title,
@@ -268,10 +416,22 @@
           display: none !important;
         }
       }
+      
+      &:hover > .el-sub-menu__title {
+        transform: scale(1.05);
+        box-shadow: 0 4px 12px rgba($base-menu-color-active, 0.3);
+      }
+      
+      &.is-opened > .el-sub-menu__title {
+        transform: scale(1.08);
+        box-shadow: 
+          0 6px 16px rgba($base-menu-color-active, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      }
     }
   }
 
-  // 移动端响应式设计
+  // 移动端响应式设计优化
   .mobile {
     .main-container {
       margin-left: 0;
@@ -279,14 +439,31 @@
 
     .sidebar-container {
       width: $base-sidebar-width !important;
-      transition: transform 0.3s ease;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.15),
+        0 4px 12px rgba(0, 0, 0, 0.1);
+      backdrop-filter: blur(15px);
+      
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: linear-gradient(135deg, 
+          rgba($base-menu-background, 0.95) 0%, 
+          rgba($base-menu-background, 0.98) 100%);
+        z-index: -1;
+      }
     }
 
     &.hideSidebar {
       .sidebar-container {
         pointer-events: none;
         transform: translate3d(-$base-sidebar-width, 0, 0);
+        box-shadow: none;
       }
     }
   }
@@ -299,9 +476,28 @@
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
-  padding: 0 16px !important;
-  border-bottom: 1px solid $base-menu-border !important;
-  transition: all 0.3s ease !important;
+  padding: 0 20px !important;
+  border-bottom: 1px solid rgba($base-menu-border, 0.6) !important;
+  background: linear-gradient(135deg, 
+    rgba($base-menu-background, 0.95) 0%, 
+    rgba($base-menu-background, 0.98) 100%);
+  backdrop-filter: blur(10px);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+  position: relative;
+  
+  // 添加底部装饰线
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 20px;
+    right: 20px;
+    height: 1px;
+    background: linear-gradient(90deg, 
+      transparent, 
+      rgba($base-menu-color-active, 0.2), 
+      transparent);
+  }
   
   .sidebar-logo-link {
     display: flex;
@@ -312,31 +508,49 @@
     text-decoration: none;
     
     .sidebar-logo {
-      width: 32px;
-      height: 32px;
-      margin-right: 12px;
-      transition: all 0.3s ease;
+      width: 36px;
+      height: 36px;
+      margin-right: 14px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
     }
     
     .sidebar-title {
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 600;
       color: $base-logo-title-color !important;
       margin: 0;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: all 0.3s ease;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      letter-spacing: 0.5px;
+      background: linear-gradient(135deg, $base-logo-title-color, rgba($base-logo-title-color, 0.8));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
     }
   }
   
   &.collapse {
     .sidebar-logo {
       margin-right: 0;
+      transform: scale(1.1);
     }
     
     .sidebar-title {
       display: none;
+    }
+  }
+  
+  &:hover {
+    background: linear-gradient(135deg, 
+      rgba($base-menu-background, 0.98) 0%, 
+      rgba($base-menu-background, 1) 100%);
+    
+    .sidebar-logo {
+      transform: scale(1.05) rotate(5deg);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.15));
     }
   }
 }

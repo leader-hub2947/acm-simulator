@@ -76,15 +76,81 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+// 现代化面包屑样式
 .app-breadcrumb.el-breadcrumb {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   font-size: 14px;
-  line-height: 50px;
-  margin-left: 8px;
+  line-height: var(--custom-header-height, 60px);
+  margin-left: 0;
+  height: 100%;
+
+  :deep(.el-breadcrumb__separator) {
+    color: var(--custom-text-disabled, #bfbfbf);
+    margin: 0 8px;
+    font-weight: 400;
+  }
+
+  :deep(.el-breadcrumb__item) {
+    display: flex;
+    align-items: center;
+
+    .el-breadcrumb__inner {
+      color: var(--custom-text-secondary, #595959);
+      font-weight: 400;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+      &:hover {
+        color: var(--custom-primary, #1890ff);
+        cursor: pointer;
+      }
+
+      a {
+        color: var(--custom-text-secondary, #595959);
+        text-decoration: none;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+        &:hover {
+          color: var(--custom-primary, #1890ff);
+        }
+      }
+    }
+
+    &:last-child .el-breadcrumb__inner {
+      color: var(--custom-text-primary, #262626);
+      font-weight: 500;
+      cursor: default;
+
+      &:hover {
+        color: var(--custom-text-primary, #262626);
+      }
+    }
+  }
 
   .no-redirect {
-    color: #97a8be;
-    cursor: text;
+    color: var(--custom-text-primary, #262626);
+    cursor: default;
+    font-weight: 500;
+
+    &:hover {
+      color: var(--custom-text-primary, #262626);
+    }
   }
+}
+
+// 面包屑动画
+.breadcrumb-enter-active,
+.breadcrumb-leave-active {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.breadcrumb-enter-from {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+.breadcrumb-leave-to {
+  opacity: 0;
+  transform: translateX(10px);
 }
 </style>

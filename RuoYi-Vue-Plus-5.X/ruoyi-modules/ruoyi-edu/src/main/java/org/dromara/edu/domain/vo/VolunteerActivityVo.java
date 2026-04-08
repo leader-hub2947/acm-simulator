@@ -120,5 +120,4 @@ public class VolunteerActivityVo implements Serializable {
      * 报名状态（学生端使用）
      */
     private String registrationStatus;
-
 }

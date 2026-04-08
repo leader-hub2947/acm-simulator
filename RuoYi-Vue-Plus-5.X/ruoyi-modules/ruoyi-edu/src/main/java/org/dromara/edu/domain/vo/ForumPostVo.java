@@ -11,7 +11,7 @@ import org.dromara.edu.domain.ForumPost;
 
 import java.io.Serial;
 import java.io.Serializable;
-import java.time.LocalDateTime;
+import java.util.Date;
 
 /**
  * 论坛帖子视图对象 tb_forum_post
@@ -127,6 +127,6 @@ public class ForumPostVo implements Serializable {
      * 创建时间
      */
     @ExcelProperty(value = "创建时间")
-    private LocalDateTime createTime;
+    private Date createTime;
 
 }

@@ -6,9 +6,11 @@
 @use './btn.scss';
 @use './ruoyi.scss';
 @use './teacher-problem.scss';
+@use './teacher-exam.scss';
 @use './student-problem.scss';
 @use './practice-page.scss';
 @use './student-exam.scss';
+@use './custom-header.scss'; // 引入自定义Header样式
 @use 'animate.css';
 @use 'element-plus/dist/index.css';
 

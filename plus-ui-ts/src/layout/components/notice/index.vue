@@ -65,66 +65,151 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+// ==========================================
+// 现代化通知弹窗样式
+// ==========================================
+
 .layout-navbars-breadcrumb-user-news {
+  // 头部区域
   .head-box {
     display: flex;
-    border-bottom: 1px solid var(--el-border-color-lighter);
-    box-sizing: border-box;
-    color: var(--el-text-color-primary);
     justify-content: space-between;
-    height: 35px;
     align-items: center;
+    height: 48px;
+    padding: 0 16px;
+    border-bottom: 1px solid var(--custom-header-border, #e8e8e8);
+    background: var(--custom-icon-hover-bg, #f5f5f5);
+    border-radius: 8px 8px 0 0;
+
+    .head-box-title {
+      color: var(--custom-text-primary, #262626);
+      font-size: 15px;
+      font-weight: 600;
+    }
+
     .head-box-btn {
-      color: var(--el-color-primary);
+      color: var(--custom-primary, #1890ff);
       font-size: 13px;
       cursor: pointer;
-      opacity: 0.8;
+      padding: 4px 12px;
+      border-radius: 6px;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
       &:hover {
-        opacity: 1;
+        background: var(--custom-primary, #1890ff);
+        color: #ffffff;
       }
     }
   }
+
+  // 内容区域
   .content-box {
-    height: 300px;
-    overflow: auto;
+    max-height: 320px;
+    overflow-y: auto;
     font-size: 13px;
+    padding: 8px;
+
+    // 滚动条样式
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--custom-text-disabled, #bfbfbf);
+      border-radius: 3px;
+
+      &:hover {
+        background: var(--custom-text-secondary, #595959);
+      }
+    }
+
+    // 通知项
     .content-box-item {
-      padding-top: 12px;
+      padding: 12px;
       display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-bottom: 4px;
+
+      &:hover {
+        background: var(--custom-icon-hover-bg, #f5f5f5);
+      }
+
       &:last-of-type {
-        padding-bottom: 12px;
+        margin-bottom: 0;
       }
-      .content-box-msg {
-        color: var(--el-text-color-secondary);
-        margin-top: 5px;
-        margin-bottom: 5px;
-      }
-      .content-box-time {
-        color: var(--el-text-color-secondary);
-      }
+
       .item-conten {
-        width: 100%;
+        flex: 1;
         display: flex;
         flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+
+        > div:first-child {
+          color: var(--custom-text-primary, #262626);
+          font-weight: 500;
+          line-height: 1.4;
+          word-break: break-all;
+        }
+      }
+
+      .content-box-msg {
+        color: var(--custom-text-secondary, #595959);
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      .content-box-time {
+        color: var(--custom-text-disabled, #bfbfbf);
+        font-size: 12px;
+      }
+
+      // 已读/未读标签
+      .read {
+        flex-shrink: 0;
+        height: 22px;
+        line-height: 22px;
+        padding: 0 8px;
+        border-radius: 11px;
+        font-size: 11px;
+        font-weight: 500;
+        border: none;
       }
     }
   }
+
+  // 底部区域
   .foot-box {
-    height: 35px;
-    color: var(--el-color-primary);
+    height: 44px;
+    color: var(--custom-primary, #1890ff);
     font-size: 13px;
+    font-weight: 500;
     cursor: pointer;
-    opacity: 0.8;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-top: 1px solid var(--el-border-color-lighter);
+    border-top: 1px solid var(--custom-header-border, #e8e8e8);
+    border-radius: 0 0 8px 8px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
     &:hover {
-      opacity: 1;
+      background: var(--custom-icon-hover-bg, #f5f5f5);
     }
   }
-  :deep(.el-empty__description p) {
-    font-size: 13px;
+
+  // 空状态样式
+  :deep(.el-empty) {
+    padding: 40px 0;
+
+    .el-empty__description p {
+      font-size: 13px;
+      color: var(--custom-text-secondary, #595959);
+    }
   }
 }
 </style>

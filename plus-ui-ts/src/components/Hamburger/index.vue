@@ -21,15 +21,25 @@ const toggleClick = () => {
 };
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
+// 现代化汉堡包菜单样式
 .hamburger {
   display: inline-block;
   vertical-align: middle;
-  width: 20px;
-  height: 20px;
-}
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  fill: var(--custom-text-secondary, #595959);
 
-.hamburger.is-active {
-  transform: rotate(180deg);
+  &:hover {
+    fill: var(--custom-primary, #1890ff);
+    transform: scale(1.1);
+  }
+
+  &.is-active {
+    transform: rotate(180deg);
+    fill: var(--custom-primary, #1890ff);
+  }
 }
 </style>

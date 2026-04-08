@@ -1,0 +1,62 @@
+// ==========================================
+// 自定义Header样式 - 现代化简约风格
+// ==========================================
+
+// 样式变量定义
+$header-height: 60px;
+$header-bg-light: #ffffff;
+$header-bg-dark: #1a1a1a;
+$header-shadow-light: 0 2px 8px rgba(0, 0, 0, 0.06);
+$header-shadow-dark: 0 2px 8px rgba(0, 0, 0, 0.3);
+$header-border-light: #e8e8e8;
+$header-border-dark: #2a2a2a;
+
+// 主色调
+$primary-color: #1890ff;
+$primary-hover: #40a9ff;
+$primary-active: #096dd9;
+
+// 文字颜色
+$text-primary-light: #262626;
+$text-secondary-light: #595959;
+$text-disabled-light: #bfbfbf;
+$text-primary-dark: #e8e8e8;
+$text-secondary-dark: #a8a8a8;
+
+// 图标尺寸
+$icon-size: 18px;
+$icon-hover-bg-light: #f5f5f5;
+$icon-hover-bg-dark: #2a2a2a;
+
+// 间距
+$header-padding-x: 24px;
+$item-spacing: 16px;
+$item-padding: 10px;
+
+// 过渡动画
+$transition-base: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+$transition-fast: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+// 导出CSS变量供组件使用
+:root {
+  // Light主题
+  --custom-header-height: #{$header-height};
+  --custom-header-bg: #{$header-bg-light};
+  --custom-header-shadow: #{$header-shadow-light};
+  --custom-header-border: #{$header-border-light};
+  --custom-text-primary: #{$text-primary-light};
+  --custom-text-secondary: #{$text-secondary-light};
+  --custom-icon-hover-bg: #{$icon-hover-bg-light};
+  --custom-primary: #{$primary-color};
+  --custom-primary-hover: #{$primary-hover};
+}
+
+// Dark主题
+html.dark {
+  --custom-header-bg: #{$header-bg-dark};
+  --custom-header-shadow: #{$header-shadow-dark};
+  --custom-header-border: #{$header-border-dark};
+  --custom-text-primary: #{$text-primary-dark};
+  --custom-text-secondary: #{$text-secondary-dark};
+  --custom-icon-hover-bg: #{$icon-hover-bg-dark};
+}

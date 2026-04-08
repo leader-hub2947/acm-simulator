@@ -122,3 +122,37 @@ export function exportForumPost(query?: ForumPostQuery): AxiosPromise<any> {
   });
 }
 
+/**
+ * 获取热门帖子列表
+ * @param limit 数量限制
+ */
+export function getHotPosts(limit?: number): AxiosPromise<any> {
+  return request({
+    url: '/forum/post/hot',
+    method: 'get',
+    params: { limit: limit || 10 }
+  });
+}
+
+/**
+ * 获取标签云数据
+ * @param limit 数量限制
+ */
+export function getTagCloud(limit?: number): AxiosPromise<any> {
+  return request({
+    url: '/forum/post/tags/cloud',
+    method: 'get',
+    params: { limit: limit || 20 }
+  });
+}
+
+/**
+ * 获取今日发帖数量
+ */
+export function getTodayPostCount(): AxiosPromise<number> {
+  return request({
+    url: '/forum/post/today/count',
+    method: 'get'
+  });
+}
+

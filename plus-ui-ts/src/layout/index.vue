@@ -62,12 +62,6 @@ const navbarRef = ref<InstanceType<typeof Navbar>>();
 const settingRef = ref<InstanceType<typeof Settings>>();
 
 onMounted(() => {
-  nextTick(() => {
-    navbarRef.value?.initTenantList();
-  });
-});
-
-onMounted(() => {
   const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
   initWebSocket(protocol + window.location.host + import.meta.env.VITE_APP_BASE_API + '/resource/websocket');
 });
@@ -111,6 +105,7 @@ const setLayout = () => {
   z-index: 999;
 }
 
+// 现代化Header固定头部样式
 .fixed-header {
   position: fixed;
   top: 0;
@@ -118,7 +113,8 @@ const setLayout = () => {
   z-index: 9;
   width: calc(100% - #{$base-sidebar-width});
   transition: width 0.28s;
-  background: $fixed-header-bg;
+  background: var(--custom-header-bg, #ffffff);
+  box-shadow: var(--custom-header-shadow, 0 2px 8px rgba(0, 0, 0, 0.06));
 }
 
 .hideSidebar .fixed-header {

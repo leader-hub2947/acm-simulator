@@ -3,6 +3,7 @@ package org.dromara.edu.service;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.edu.domain.bo.VolunteerRegistrationBo;
+import org.dromara.edu.domain.vo.VolunteerParticipationVo;
 import org.dromara.edu.domain.vo.VolunteerRegistrationVo;
 
 import java.math.BigDecimal;
@@ -81,5 +82,10 @@ public interface IVolunteerRegistrationService {
      * 查询待审核的报名列表
      */
     TableDataInfo<VolunteerRegistrationVo> queryPendingAudit(PageQuery pageQuery);
+
+    /**
+     * 查询当前用户已结束活动的参与记录
+     */
+    List<VolunteerParticipationVo> queryFinishedParticipations();
 
 }

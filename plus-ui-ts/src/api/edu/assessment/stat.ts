@@ -32,10 +32,20 @@ export interface AssessmentStatQuery extends PageQuery {
   college?: string;
   major?: string;
   className?: string;
+  userName?: string;
 }
 
 // 查询综测统计排名列表
 export function getRanking(query: AssessmentStatQuery): AxiosPromise<AssessmentStatVO[]> {
+  return request({
+    url: '/edu/assessment/stat/ranking',
+    method: 'get',
+    params: query
+  });
+}
+
+// 查询综测成绩列表
+export function getStatList(query: AssessmentStatQuery): AxiosPromise<AssessmentStatVO[]> {
   return request({
     url: '/edu/assessment/stat/ranking',
     method: 'get',

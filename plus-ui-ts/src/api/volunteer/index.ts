@@ -6,7 +6,9 @@ import type {
   VolunteerActivityQuery,
   VolunteerRegistrationVO,
   VolunteerRegistrationForm,
-  VolunteerRegistrationQuery
+  VolunteerRegistrationQuery,
+  VolunteerHoursVO,
+  VolunteerFinishedRecordVO
 } from './types';
 
 // ==================== 志愿活动 API ====================
@@ -235,6 +237,26 @@ export function exportRegistration(query: VolunteerRegistrationQuery) {
     url: '/edu/volunteer/registration/export',
     method: 'post',
     params: query
+  });
+}
+
+/**
+ * 获取当前用户志愿时长信息
+ */
+export function getVolunteerHours(): AxiosPromise<VolunteerHoursVO> {
+  return request({
+    url: '/edu/volunteer/activity/getVolunteerHours',
+    method: 'get'
+  });
+}
+
+/**
+ * 获取已完成的志愿记录（时间轴展示）
+ */
+export function listFinishedRecords(): AxiosPromise<VolunteerFinishedRecordVO[]> {
+  return request({
+    url: '/edu/volunteer/registration/finished',
+    method: 'get'
   });
 }
 

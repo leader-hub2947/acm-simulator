@@ -3,6 +3,7 @@ package org.dromara.edu.service;
 import org.dromara.common.mybatis.core.page.PageQuery;
 import org.dromara.common.mybatis.core.page.TableDataInfo;
 import org.dromara.edu.domain.bo.VolunteerActivityBo;
+import org.dromara.edu.domain.vo.UserExtVo;
 import org.dromara.edu.domain.vo.VolunteerActivityVo;
 
 import java.util.Collection;
@@ -25,6 +26,7 @@ public interface IVolunteerActivityService {
      * 查询志愿活动列表
      */
     TableDataInfo<VolunteerActivityVo> queryPageList(VolunteerActivityBo bo, PageQuery pageQuery);
+
 
     /**
      * 查询志愿活动列表
@@ -66,4 +68,8 @@ public interface IVolunteerActivityService {
      */
     Boolean decreaseParticipants(Long activityId);
 
+    /**
+     * 获取志愿时长完成情况
+     */
+    UserExtVo getVolunteerHours();
 }

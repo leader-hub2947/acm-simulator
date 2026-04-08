@@ -21,6 +21,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 论坛帖子
@@ -153,6 +154,39 @@ public class ForumPostController extends BaseController {
     public R<Void> setStatus(@NotNull(message = "帖子ID不能为空") @PathVariable Long id,
                              @RequestParam String status) {
         return toAjax(forumPostService.setStatus(id, status));
+    }
+
+    /**
+     * 获取热门帖子列表
+     * 按照点赞数、浏览次数、回复数综合排序
+     *
+     * @param limit 数量限制，默认10
+     */
+    @SaCheckPermission("forum:post:list")
+    @GetMapping("/hot")
+    public R<List<ForumPostVo>> getHotPosts(@RequestParam(defaultValue = "10") Integer limit) {
+        return R.ok(forumPostService.queryHotPosts(limit));
+    }
+
+    /**
+     * 获取标签云数据
+     * 统计所有标签的使用次数
+     *
+     * @param limit 数量限制，默认20
+     */
+    @SaCheckPermission("forum:post:list")
+    @GetMapping("/tags/cloud")
+    public R<List<Map<String, Object>>> getTagCloud(@RequestParam(defaultValue = "20") Integer limit) {
+        return R.ok(forumPostService.queryTagCloud(limit));
+    }
+
+    /**
+     * 获取今日发帖数量
+     */
+    @SaCheckPermission("forum:post:list")
+    @GetMapping("/today/count")
+    public R<Long> getTodayPostCount() {
+        return R.ok(forumPostService.queryTodayPostCount());
     }
 
 }

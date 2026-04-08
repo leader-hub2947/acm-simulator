@@ -7,6 +7,7 @@ import org.dromara.edu.domain.vo.ForumPostVo;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 论坛帖子Service接口
@@ -107,5 +108,30 @@ public interface IForumPostService {
      * @return 是否操作成功
      */
     Boolean setStatus(Long postId, String status);
+
+    /**
+     * 查询热门帖子列表
+     * 按照点赞数为第一排名参数，浏览次数为第二排名参数，回复数为第三排名参数
+     *
+     * @param limit 数量限制
+     * @return 热门帖子列表
+     */
+    List<ForumPostVo> queryHotPosts(Integer limit);
+
+    /**
+     * 查询标签云数据
+     * 统计所有标签的使用次数
+     *
+     * @param limit 数量限制
+     * @return 标签云数据
+     */
+    List<Map<String, Object>> queryTagCloud(Integer limit);
+
+    /**
+     * 查询今日发帖数量
+     *
+     * @return 今日发帖数量
+     */
+    Long queryTodayPostCount();
 
 }

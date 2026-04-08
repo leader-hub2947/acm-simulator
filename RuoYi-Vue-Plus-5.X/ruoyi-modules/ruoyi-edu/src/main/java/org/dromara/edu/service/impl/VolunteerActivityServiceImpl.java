@@ -1,7 +1,5 @@
 package org.dromara.edu.service.impl;
 
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -14,6 +12,7 @@ import org.dromara.common.satoken.utils.LoginHelper;
 import org.dromara.edu.domain.VolunteerActivity;
 import org.dromara.edu.domain.VolunteerRegistration;
 import org.dromara.edu.domain.bo.VolunteerActivityBo;
+import org.dromara.edu.domain.vo.UserExtVo;
 import org.dromara.edu.domain.vo.VolunteerActivityVo;
 import org.dromara.edu.mapper.VolunteerActivityMapper;
 import org.dromara.edu.mapper.VolunteerRegistrationMapper;
@@ -52,7 +51,7 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
         if (vo != null) {
             // 计算剩余名额
             vo.setRemainingQuota(vo.getMaxParticipants() - vo.getCurrentParticipants());
-            
+
             // 如果是学生，查询是否已报名
             if (LoginHelper.isLogin()) {
                 Long userId = LoginHelper.getUserId();
@@ -81,12 +80,12 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
     public TableDataInfo<VolunteerActivityVo> queryPageList(VolunteerActivityBo bo, PageQuery pageQuery) {
         LambdaQueryWrapper<VolunteerActivity> lqw = buildQueryWrapper(bo);
         Page<VolunteerActivityVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
-        
+
         // 为每个活动计算剩余名额
         result.getRecords().forEach(vo -> {
             vo.setRemainingQuota(vo.getMaxParticipants() - vo.getCurrentParticipants());
         });
-        
+
         return TableDataInfo.build(result);
     }
 
@@ -97,12 +96,12 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
     public List<VolunteerActivityVo> queryList(VolunteerActivityBo bo) {
         LambdaQueryWrapper<VolunteerActivity> lqw = buildQueryWrapper(bo);
         List<VolunteerActivityVo> list = baseMapper.selectVoList(lqw);
-        
+
         // 为每个活动计算剩余名额
         list.forEach(vo -> {
             vo.setRemainingQuota(vo.getMaxParticipants() - vo.getCurrentParticipants());
         });
-        
+
         return list;
     }
 
@@ -161,15 +160,15 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
             // 校验活动是否可以删除
             // 可以添加业务校验，比如进行中的活动不允许删除等
         }
-        
+
         // 删除活动前，先软删除关联的报名记录
         for (Long activityId : ids) {
             LambdaQueryWrapper<VolunteerRegistration> wrapper = Wrappers.lambdaQuery();
             wrapper.eq(VolunteerRegistration::getActivityId, activityId);
-            
+
             // 查询该活动的所有报名记录
             List<VolunteerRegistration> registrations = registrationMapper.selectList(wrapper);
-            
+
             // 软删除报名记录（设置 del_flag = '1'）
             if (!registrations.isEmpty()) {
                 List<Long> registrationIds = registrations.stream()
@@ -178,7 +177,7 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
                 registrationMapper.deleteByIds(registrationIds);
             }
         }
-        
+
         // 软删除活动本身
         return baseMapper.deleteByIds(ids) > 0;
     }
@@ -193,23 +192,23 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
         if (activity == null) {
             return false;
         }
-        
+
         // 如果活动结束
         if ("2".equals(status)) {
             // 1. 自动拒绝所有待审核的报名申请
             LambdaQueryWrapper<VolunteerRegistration> pendingWrapper = Wrappers.lambdaQuery();
             pendingWrapper.eq(VolunteerRegistration::getActivityId, id)
                 .eq(VolunteerRegistration::getRegistrationStatus, "0"); // 待审核
-            
+
             List<VolunteerRegistration> pendingRegistrations = registrationMapper.selectList(pendingWrapper);
-            
+
             if (!pendingRegistrations.isEmpty()) {
                 // 判断活动是否满员
                 boolean isFull = activity.getCurrentParticipants() >= activity.getMaxParticipants();
                 String auditReason = isFull ? "人数已满" : "活动已结束";
                 Long auditUserId = LoginHelper.getUserId();
                 Date auditTime = new Date();
-                
+
                 // 批量拒绝待审核的报名
                 for (VolunteerRegistration registration : pendingRegistrations) {
                     registration.setRegistrationStatus("2"); // 已拒绝
@@ -219,26 +218,26 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
                     registrationMapper.updateById(registration);
                 }
             }
-            
+
             // 2. 累计所有实际参与者的志愿时长
             LambdaQueryWrapper<VolunteerRegistration> participatedWrapper = Wrappers.lambdaQuery();
             participatedWrapper.eq(VolunteerRegistration::getActivityId, id)
                 .eq(VolunteerRegistration::getApplyType, "1") // 报名类型
                 .eq(VolunteerRegistration::getRegistrationStatus, "1") // 已通过
                 .eq(VolunteerRegistration::getIsParticipated, "1"); // 实际参与
-            
+
             List<VolunteerRegistration> participatedRegistrations = registrationMapper.selectList(participatedWrapper);
-            
+
             // 累计每个参与者的志愿时长到用户扩展信息
             for (VolunteerRegistration registration : participatedRegistrations) {
-                if (registration.getActualDuration() != null && 
+                if (registration.getActualDuration() != null &&
                     registration.getActualDuration().compareTo(BigDecimal.ZERO) > 0) {
                     // 累计到用户志愿时长
                     userExtService.addVolunteerDuration(registration.getUserId(), registration.getActualDuration());
                 }
             }
         }
-        
+
         // 更新活动状态
         activity.setActivityStatus(status);
         return baseMapper.updateById(activity) > 0;
@@ -252,23 +251,23 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
         LambdaQueryWrapper<VolunteerActivity> lqw = Wrappers.lambdaQuery();
         lqw.eq(VolunteerActivity::getActivityStatus, "0") // 仅报名中的活动
             .orderByDesc(VolunteerActivity::getActivityTime);
-        
+
         Page<VolunteerActivityVo> result = baseMapper.selectVoPage(pageQuery.build(), lqw);
-        
+
         // 获取当前用户ID
         Long userId = LoginHelper.getUserId();
-        
+
         // 查询当前用户的所有报名记录
         List<Long> activityIds = result.getRecords().stream()
             .map(VolunteerActivityVo::getId)
             .collect(Collectors.toList());
-        
+
         if (!activityIds.isEmpty()) {
             LambdaQueryWrapper<VolunteerRegistration> regWrapper = Wrappers.lambdaQuery();
             regWrapper.eq(VolunteerRegistration::getUserId, userId)
                 .in(VolunteerRegistration::getActivityId, activityIds)
                 .eq(VolunteerRegistration::getApplyType, "1");
-            
+
             List<VolunteerRegistration> registrations = registrationMapper.selectList(regWrapper);
             Map<Long, VolunteerRegistration> regMap = registrations.stream()
                 .collect(Collectors.toMap(
@@ -276,7 +275,7 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
                     reg -> reg,
                     (old, newReg) -> newReg.getCreateTime().after(old.getCreateTime()) ? newReg : old
                 ));
-            
+
             // 为每个活动设置报名状态和剩余名额
             result.getRecords().forEach(vo -> {
                 vo.setRemainingQuota(vo.getMaxParticipants() - vo.getCurrentParticipants());
@@ -289,7 +288,7 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
                 }
             });
         }
-        
+
         return TableDataInfo.build(result);
     }
 
@@ -317,6 +316,17 @@ public class VolunteerActivityServiceImpl implements IVolunteerActivityService {
             return baseMapper.updateById(activity) > 0;
         }
         return false;
+    }
+
+    /**
+     * 获取志愿时长完成情况
+     */
+    @Override
+    public UserExtVo getVolunteerHours() {
+        // 获取当前用户ID
+        Long userId = LoginHelper.getUserId();
+        UserExtVo userExtVo = userExtService.queryById(userId);
+        return userExtVo;
     }
 
 }

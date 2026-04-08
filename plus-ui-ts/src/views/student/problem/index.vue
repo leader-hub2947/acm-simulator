@@ -173,6 +173,7 @@
             <right-toolbar
               v-model:showSearch="showSearch"
               @queryTable="activeTab === 'problemList' ? handleQuery : handleCollectionQuery"
+              class="problem-right-toolbar"
             ></right-toolbar>
           </div>
         </template>
@@ -972,7 +973,7 @@ onMounted(() => {
   align-items: center;
   gap: 16px;
   flex-wrap: wrap;
-  width: 100%;
+  flex: 1;
   
   .progress-info {
     display: flex;

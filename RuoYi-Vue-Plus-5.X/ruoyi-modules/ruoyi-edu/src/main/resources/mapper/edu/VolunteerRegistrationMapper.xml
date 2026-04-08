@@ -45,6 +45,12 @@
         <result property="createTime" column="create_time"/>
     </resultMap>
 
+    <resultMap type="org.dromara.edu.domain.vo.VolunteerParticipationVo" id="VolunteerParticipationVoResult">
+        <result property="activityTime" column="activity_time"/>
+        <result property="activityTitle" column="activity_title"/>
+        <result property="actualDuration" column="actual_duration"/>
+    </resultMap>
+
     <sql id="selectVolunteerRegistrationVo">
         SELECT 
             r.id,
@@ -99,6 +105,22 @@
             </if>
         </where>
         ORDER BY r.create_time DESC
+    </select>
+
+    <!-- 查询当前用户已结束活动的参与记录 -->
+    <select id="selectFinishedParticipations" resultMap="VolunteerParticipationVoResult">
+        SELECT
+            a.activity_time,
+            a.title AS activity_title,
+            r.actual_duration
+        FROM tb_volunteer_registration r
+        LEFT JOIN tb_volunteer_activity a ON r.activity_id = a.id AND a.del_flag = '0'
+        WHERE r.user_id = #{userId}
+          AND r.del_flag = '0'
+          AND r.registration_status = '1'
+          AND r.is_participated = '1'
+          AND a.activity_status = '2'
+        ORDER BY a.activity_time DESC
     </select>
 
 </mapper>

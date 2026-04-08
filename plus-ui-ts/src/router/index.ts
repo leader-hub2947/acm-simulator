@@ -206,6 +206,19 @@ export const constantRoutes: RouteRecordRaw[] = [
         meta: { title: '报名审核', activeMenu: '/admin/volunteer' }
       }
     ]
+  },
+  {
+    path: '/student/assessment',
+    component: Layout,
+    hidden: true,
+    children: [
+      {
+        path: '',
+        component: () => import('@/views/student/assessment/score/index.vue'),
+        name: 'StudentAssessmentScore',
+        meta: { title: '综测成绩', activeMenu: '/student/assessment' }
+      }
+    ]
   }
 ];
 

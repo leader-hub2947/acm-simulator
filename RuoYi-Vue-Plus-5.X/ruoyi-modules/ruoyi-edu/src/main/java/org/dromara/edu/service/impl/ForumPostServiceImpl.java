@@ -3,6 +3,8 @@ package org.dromara.edu.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import org.dromara.common.core.utils.MapstructUtils;
 import org.dromara.common.core.utils.StringUtils;
@@ -21,9 +23,10 @@ import org.dromara.system.mapper.SysUserMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Collection;
-import java.util.List;
-import java.util.Map;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -117,6 +120,17 @@ public class ForumPostServiceImpl implements IForumPostService {
         lqw.eq(StringUtils.isNotBlank(bo.getIsTop()), ForumPost::getIsTop, bo.getIsTop());
         lqw.eq(StringUtils.isNotBlank(bo.getIsEssence()), ForumPost::getIsEssence, bo.getIsEssence());
         lqw.eq(StringUtils.isNotBlank(bo.getStatus()), ForumPost::getStatus, bo.getStatus());
+        
+        // 标签筛选支持
+        if (StringUtils.isNotBlank(bo.getTags())) {
+            String[] tagArray = bo.getTags().split(",");
+            for (String tag : tagArray) {
+                if (StringUtils.isNotBlank(tag)) {
+                    lqw.like(ForumPost::getTags, tag.trim());
+                }
+            }
+        }
+        
         return lqw;
     }
 
@@ -338,6 +352,106 @@ public class ForumPostServiceImpl implements IForumPostService {
             .collect(Collectors.toMap(ForumLike::getTargetId, like -> like));
 
         list.forEach(vo -> vo.setIsLiked(likeMap.containsKey(vo.getId())));
+    }
+
+    /**
+     * 查询热门帖子列表
+     * 按照点赞数为第一排名参数，浏览次数为第二排名参数，回复数为第三排名参数
+     *
+     * @param limit 数量限制
+     * @return 热门帖子列表
+     */
+    @Override
+    public List<ForumPostVo> queryHotPosts(Integer limit) {
+        // 只查询状态为正常的帖子
+        LambdaQueryWrapper<ForumPost> lqw = Wrappers.lambdaQuery();
+        lqw.eq(ForumPost::getStatus, "0");
+        // 按照点赞数、浏览次数、回复数排序
+        lqw.orderByDesc(ForumPost::getLikeCount)
+            .orderByDesc(ForumPost::getViewCount)
+            .orderByDesc(ForumPost::getReplyCount);
+        // 限制数量
+        lqw.last("LIMIT " + limit);
+        
+        List<ForumPostVo> list = baseMapper.selectVoList(lqw);
+        fillUserInfo(list);
+        fillLikeStatus(list);
+        return list;
+    }
+
+    /**
+     * 查询标签云数据
+     * 统计所有标签的使用次数
+     *
+     * @param limit 数量限制
+     * @return 标签云数据
+     */
+    @Override
+    public List<Map<String, Object>> queryTagCloud(Integer limit) {
+        // 查询所有帖子的标签
+        List<ForumPost> posts = baseMapper.selectList(
+            Wrappers.lambdaQuery(ForumPost.class)
+                .eq(ForumPost::getStatus, "0")
+                .isNotNull(ForumPost::getTags)
+        );
+        
+        // 统计标签使用次数
+        Map<String, Integer> tagCountMap = new HashMap<>();
+        ObjectMapper objectMapper = new ObjectMapper();
+        
+        for (ForumPost post : posts) {
+            if (StringUtils.isNotBlank(post.getTags())) {
+                try {
+                    // 尝试解析JSON数组格式的标签
+                    List<String> tags = objectMapper.readValue(post.getTags(), new TypeReference<List<String>>() {});
+                    for (String tag : tags) {
+                        if (StringUtils.isNotBlank(tag)) {
+                            tagCountMap.put(tag, tagCountMap.getOrDefault(tag, 0) + 1);
+                        }
+                    }
+                } catch (Exception e) {
+                    // 如果不是JSON格式，尝试按逗号分隔
+                    String[] tags = post.getTags().split(",");
+                    for (String tag : tags) {
+                        String trimmedTag = tag.trim();
+                        if (StringUtils.isNotBlank(trimmedTag)) {
+                            tagCountMap.put(trimmedTag, tagCountMap.getOrDefault(trimmedTag, 0) + 1);
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 转换为列表并按使用次数降序排序
+        List<Map<String, Object>> result = tagCountMap.entrySet().stream()
+            .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
+            .limit(limit)
+            .map(entry -> {
+                Map<String, Object> map = new HashMap<>();
+                map.put("name", entry.getKey());
+                map.put("count", entry.getValue());
+                return map;
+            })
+            .collect(Collectors.toList());
+        
+        return result;
+    }
+
+    /**
+     * 查询今日发帖数量
+     *
+     * @return 今日发帖数量
+     */
+    @Override
+    public Long queryTodayPostCount() {
+        LocalDateTime startOfDay = LocalDateTime.of(LocalDate.now(), LocalTime.MIN);
+        LocalDateTime endOfDay = LocalDateTime.of(LocalDate.now(), LocalTime.MAX);
+        
+        return baseMapper.selectCount(
+            Wrappers.lambdaQuery(ForumPost.class)
+                .ge(ForumPost::getCreateTime, startOfDay)
+                .le(ForumPost::getCreateTime, endOfDay)
+        );
     }
 
 }

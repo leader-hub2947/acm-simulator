@@ -55,26 +55,27 @@ function addIframe() {
 </script>
 
 <style lang="scss" scoped>
+// 现代化主内容区域样式
 .app-main {
-  /* 50= navbar  50  */
-  min-height: calc(100vh - 50px);
+  /* 60 = 现代化navbar高度 */
+  min-height: calc(100vh - var(--custom-header-height, 60px));
   width: 100%;
   position: relative;
   overflow: hidden;
 }
 
 .fixed-header + .app-main {
-  padding-top: 50px;
+  padding-top: var(--custom-header-height, 60px);
 }
 
 .hasTagsView {
   .app-main {
-    /* 84 = navbar + tags-view = 50 + 34 */
-    min-height: calc(100vh - 84px);
+    /* 94 = navbar(60) + tags-view(34) */
+    min-height: calc(100vh - calc(var(--custom-header-height, 60px) + 34px));
   }
 
   .fixed-header + .app-main {
-    padding-top: 84px;
+    padding-top: calc(var(--custom-header-height, 60px) + 34px);
   }
 }
 </style>

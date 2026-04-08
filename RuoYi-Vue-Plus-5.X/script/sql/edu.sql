@@ -355,6 +355,20 @@ CREATE TABLE tb_forum_like (
 ) ENGINE=InnoDB COMMENT='论坛点赞记录表';
 
 -- ----------------------------
+-- 帖子知识点关联表
+-- ----------------------------
+create table tb_forum_knowledge
+(
+    id           bigint auto_increment
+        primary key,
+    problem_id   bigint not null comment '题目ID',
+    knowledge_id bigint not null comment '知识点ID'
+)
+    comment '帖子知识点关联表';
+
+
+
+-- ----------------------------
 -- 志愿活动表
 -- ----------------------------
 CREATE TABLE tb_volunteer_activity (

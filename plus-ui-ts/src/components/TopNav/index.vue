@@ -161,40 +161,109 @@ onMounted(() => {
 </script>
 
 <style lang="scss">
-.topmenu-container.el-menu--horizontal > .el-menu-item {
-  float: left;
-  height: 50px !important;
-  line-height: 50px !important;
-  color: #999093 !important;
-  padding: 0 5px !important;
-  margin: 0 10px !important;
+// ==========================================
+// 现代化顶部菜单样式 - 完全自定义
+// ==========================================
+
+.topmenu-container.el-menu--horizontal {
+  border-bottom: none;
+  height: var(--custom-header-height, 60px);
+  display: flex;
+  align-items: center;
+
+  // 菜单项
+  > .el-menu-item {
+    height: 40px !important;
+    line-height: 40px !important;
+    padding: 0 16px !important;
+    margin: 0 4px !important;
+    border-radius: 8px !important;
+    border-bottom: none !important;
+    color: var(--custom-text-secondary, #595959) !important;
+    font-size: 14px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    position: relative;
+
+    // hover效果
+    &:hover {
+      background: var(--custom-icon-hover-bg, #f5f5f5) !important;
+      color: var(--custom-primary, #1890ff) !important;
+    }
+
+    // 激活状态
+    &.is-active {
+      background: rgba(24, 144, 255, 0.08) !important;
+      color: var(--custom-primary, #1890ff) !important;
+      font-weight: 600 !important;
+
+      &::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 24px;
+        height: 3px;
+        background: var(--custom-primary, #1890ff);
+        border-radius: 3px 3px 0 0;
+      }
+    }
+  }
+
+  // 子菜单
+  > .el-sub-menu {
+    .el-submenu__title {
+      height: 40px !important;
+      line-height: 40px !important;
+      padding: 0 16px !important;
+      margin: 0 4px !important;
+      border-radius: 8px !important;
+      border-bottom: none !important;
+      color: var(--custom-text-secondary, #595959) !important;
+      font-size: 14px !important;
+      font-weight: 500 !important;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+
+      &:hover {
+        background: var(--custom-icon-hover-bg, #f5f5f5) !important;
+        color: var(--custom-primary, #1890ff) !important;
+      }
+    }
+
+    &.is-active .el-submenu__title {
+      background: rgba(24, 144, 255, 0.08) !important;
+      color: var(--custom-primary, #1890ff) !important;
+      font-weight: 600 !important;
+    }
+  }
 }
 
-.topmenu-container.el-menu--horizontal > .el-menu-item.is-active,
-.el-menu--horizontal > .el-sub-menu.is-active .el-submenu__title {
-  border-bottom: 2px solid #{'var(--theme)'} !important;
-  color: #303133;
-}
-
-/* sub-menu item */
-.topmenu-container.el-menu--horizontal > .el-sub-menu .el-sub-menu__title {
-  float: left;
-  height: 50px !important;
-  line-height: 50px !important;
-  color: #999093 !important;
-  padding: 0 5px !important;
-  margin: 0 10px !important;
-}
-
-/* 背景色隐藏 */
-.topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):focus,
-.topmenu-container.el-menu--horizontal > .el-menu-item:not(.is-disabled):hover,
-.topmenu-container.el-menu--horizontal > .el-submenu .el-submenu__title:hover {
-  background-color: #ffffff !important;
-}
-
-/* 图标右间距 */
+// 菜单图标间距
 .topmenu-container .svg-icon {
-  margin-right: 4px;
+  margin-right: 6px;
+  font-size: 16px;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+// 下拉菜单样式
+.topmenu-container :deep(.el-menu--popup) {
+  padding: 8px;
+  border-radius: 12px;
+  border: 1px solid var(--custom-header-border, #e8e8e8);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  margin-top: 8px;
+
+  .el-menu-item {
+    padding: 10px 16px !important;
+    border-radius: 8px !important;
+    margin-bottom: 2px;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:hover {
+      background: var(--custom-icon-hover-bg, #f5f5f5) !important;
+      color: var(--custom-primary, #1890ff) !important;
+    }
+  }
 }
 </style>

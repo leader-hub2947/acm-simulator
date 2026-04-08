@@ -68,8 +68,8 @@ const sideTheme = computed(() => settingsStore.sideTheme);
     text-decoration: none;
 
     & .sidebar-logo {
-      width: 32px;
-      height: 32px;
+      width: 56px;  // 从48px增加到56px
+      height: 56px; // 从48px增加到56px
       vertical-align: middle;
       margin-right: 12px;
       transition: all 0.3s ease;
@@ -97,7 +97,7 @@ const sideTheme = computed(() => settingsStore.sideTheme);
   &.collapse {
     .sidebar-logo {
       margin-right: 0;
-      transform: scale(0.9);
+      transform: scale(0.85); // 从0.9调整到0.85
     }
   }
 }

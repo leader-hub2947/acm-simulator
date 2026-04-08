@@ -76,3 +76,14 @@ export interface VolunteerRegistrationQuery extends PageQuery {
   registrationStatus?: string;
 }
 
+export interface VolunteerHoursVO {
+  volunteerRequired: number | string; // 志愿时长要求（小时）
+  volunteerCompleted: number | string; // 已完成志愿时长（小时）
+}
+
+export interface VolunteerFinishedRecordVO {
+  activityTime: string; // 活动时间
+  activityTitle: string; // 活动标题
+  actualDuration: string | number; // 实际时长（小时）
+}
+
