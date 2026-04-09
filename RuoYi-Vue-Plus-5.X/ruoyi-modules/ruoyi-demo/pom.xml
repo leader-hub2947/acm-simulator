@@ -110,4 +110,33 @@
 
     </dependencies>
 
+    <build>
+        <resources>
+            <!-- 排除 Excel 等二进制文件的过滤 -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>false</filtering>
+                <includes>
+                    <include>**/*.xlsx</include>
+                    <include>**/*.xls</include>
+                    <include>**/*.doc</include>
+                    <include>**/*.docx</include>
+                    <include>**/*.pdf</include>
+                </includes>
+            </resource>
+            <!-- 其他资源文件正常处理 -->
+            <resource>
+                <directory>src/main/resources</directory>
+                <filtering>true</filtering>
+                <excludes>
+                    <exclude>**/*.xlsx</exclude>
+                    <exclude>**/*.xls</exclude>
+                    <exclude>**/*.doc</exclude>
+                    <exclude>**/*.docx</exclude>
+                    <exclude>**/*.pdf</exclude>
+                </excludes>
+            </resource>
+        </resources>
+    </build>
+
 </project>
