@@ -62,7 +62,6 @@ export const constantRoutes: RouteRecordRaw[] = [
     component: () => import('@/views/error/401.vue'),
     hidden: true
   },
-
   {
     path: '/user',
     component: Layout,
@@ -87,7 +86,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: 'practice/:id',
         component: () => import('@/views/oj/practice/index.vue'),
         name: 'Practice',
-        meta: { title: '在线练习', icon: 'edit-square' }
+        meta: { title: '在线练习', icon: 'edit-square', affix: true }
       }
     ]
   },
