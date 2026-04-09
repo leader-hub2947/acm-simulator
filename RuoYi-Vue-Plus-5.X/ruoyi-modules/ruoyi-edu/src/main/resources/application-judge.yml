@@ -4,7 +4,7 @@ judge:
     # Docker服务器地址
     # Windows/Mac: tcp://localhost:2375 (需要在Docker Desktop中启用TCP连接)
     # Linux: unix:///var/run/docker.sock (默认)
-    host: tcp://localhost:2375
+    host: unix:///var/run/docker.sock
 
     # TLS验证 (生产环境建议开启)
     tls-verify: false
@@ -29,6 +29,7 @@ judge:
     auto-remove: true
 
     # Docker镜像配置
+    # 已配置阿里云镜像加速器，使用原始镜像名即可
     java-image: openjdk:17-slim
     python-image: python:3.11-slim
     cpp-image: gcc:13
