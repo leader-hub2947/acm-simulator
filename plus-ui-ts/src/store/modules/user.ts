@@ -4,7 +4,7 @@ import { login as loginApi, logout as logoutApi, getInfo as getUserInfo } from '
 import { LoginData } from '@/api/types';
 import defAva from '@/assets/images/profile.jpg';
 import { defineStore } from 'pinia';
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 
 export const useUserStore = defineStore('user', () => {
   const token = ref(getToken());
@@ -70,6 +70,15 @@ export const useUserStore = defineStore('user', () => {
     avatar.value = value;
   };
 
+  // 计算属性：返回用户信息对象
+  const userInfo = computed(() => ({
+    userId: userId.value,
+    userName: name.value,
+    nickName: nickname.value,
+    avatar: avatar.value,
+    tenantId: tenantId.value
+  }));
+
   return {
     userId,
     tenantId,
@@ -78,6 +87,7 @@ export const useUserStore = defineStore('user', () => {
     avatar,
     roles,
     permissions,
+    userInfo,
     login,
     getInfo,
     logout,

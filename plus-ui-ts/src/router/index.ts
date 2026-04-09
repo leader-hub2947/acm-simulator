@@ -63,6 +63,19 @@ export const constantRoutes: RouteRecordRaw[] = [
     hidden: true
   },
   {
+    path: '',
+    component: Layout,
+    redirect: '/index',
+    children: [
+      {
+        path: '/index',
+        component: () => import('@/views/index.vue'),
+        name: 'Index',
+        meta: { title: '首页', icon: 'dashboard', affix: true }
+      }
+    ]
+  },
+  {
     path: '/user',
     component: Layout,
     hidden: true,
@@ -86,7 +99,7 @@ export const constantRoutes: RouteRecordRaw[] = [
         path: 'practice/:id',
         component: () => import('@/views/oj/practice/index.vue'),
         name: 'Practice',
-        meta: { title: '在线练习', icon: 'edit-square', affix: true }
+        meta: { title: '在线练习', icon: 'edit-square'}
       }
     ]
   },

@@ -76,7 +76,8 @@ public class SecurityConfig implements WebMvcConfigurer {
                         // }
 
                     });
-            })).addPathPatterns("/**")
+            }).isAnnotation(true))  // 开启注解鉴权功能，支持 @SaIgnore 等注解
+            .addPathPatterns("/**")
             // 排除不需要拦截的路径
             .excludePathPatterns(securityProperties.getExcludes())
             .excludePathPatterns(ssePath);
