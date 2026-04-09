@@ -1,0 +1,1 @@
+import{V as n}from"./index-CUpRggS7.js";function i(t,o){return n({url:"/auth/binding/"+t,method:"get",params:{tenantId:o,domain:window.location.host}})}function u(t){return n({url:"/auth/unlock/"+t,method:"delete"})}function a(){return n({url:"/system/social/list",method:"get"})}export{i as a,u as b,a as g};

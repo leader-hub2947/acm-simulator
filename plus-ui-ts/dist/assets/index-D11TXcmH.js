@@ -1,0 +1,1 @@
+import{V as d}from"./index-CUpRggS7.js";const g=()=>d({url:"/edu/knowledgeTag/all",method:"get"}),l=e=>d({url:"/edu/knowledgeTag",method:"post",data:e}),t=e=>d({url:"/edu/knowledgeTag/"+e,method:"delete"});export{l as a,t as d,g};

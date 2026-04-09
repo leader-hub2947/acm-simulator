@@ -1,0 +1,1 @@
+import{V as t}from"./index-CUpRggS7.js";function u(e){return t({url:`/edu/testCase/listByProblemId/${e}`,method:"get"})}function r(e){return t({url:"/edu/testCase",method:"post",data:e})}function d(e){return t({url:"/edu/testCase",method:"put",data:e})}function a(e){return t({url:`/edu/testCase/${e}`,method:"delete"})}export{r as a,a as d,u as l,d as u};
