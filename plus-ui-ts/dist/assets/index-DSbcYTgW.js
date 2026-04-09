@@ -1,1 +1,0 @@
-import{aE as t}from"./index-D14RjFB0.js";function u(e){return t({url:`/edu/testCase/listByProblemId/${e}`,method:"get"})}function r(e){return t({url:"/edu/testCase",method:"post",data:e})}function a(e){return t({url:"/edu/testCase",method:"put",data:e})}function d(e){return t({url:`/edu/testCase/${e}`,method:"delete"})}export{r as a,d,u as l,a as u};

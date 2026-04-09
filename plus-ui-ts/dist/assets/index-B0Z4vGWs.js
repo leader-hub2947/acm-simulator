@@ -1,1 +1,0 @@
-import{aE as e}from"./index-D14RjFB0.js";const i=s=>e({url:"/edu/submission/list",method:"get",params:s}),o=s=>e({url:"/edu/submission/"+s,method:"get"}),u=s=>e({url:"/edu/submission/"+s,method:"delete"});export{u as d,o as g,i as l};

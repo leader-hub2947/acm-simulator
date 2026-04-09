@@ -1,1 +1,0 @@
-import{aE as d}from"./index-D14RjFB0.js";const g=()=>d({url:"/edu/knowledgeTag/all",method:"get"}),l=e=>d({url:"/edu/knowledgeTag",method:"post",data:e}),t=e=>d({url:"/edu/knowledgeTag/"+e,method:"delete"});export{l as a,t as d,g};

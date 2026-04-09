@@ -1,1 +1,0 @@
-import{_ as r}from"./index.vue_vue_type_script_setup_true_lang-BJ9o97Zj.js";import{d as a,r as t,c,o as l,p as _,W as m,e as p}from"./index-D14RjFB0.js";const x=a({__name:"index",setup(f){const e=t("/snail-job");return(i,n)=>{const s=r;return l(),c("div",null,[_(s,{src:p(e),"onUpdate:src":n[0]||(n[0]=o=>m(e)?e.value=o:null)},null,8,["src"])])}}});export{x as default};
