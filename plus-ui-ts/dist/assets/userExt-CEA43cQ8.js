@@ -1,0 +1,1 @@
+import{aE as t}from"./index-D14RjFB0.js";const s=e=>t({url:"/edu/userExt/list",method:"get",params:e}),u=e=>t({url:"/edu/userExt/"+e,method:"get"}),d=e=>t({url:"/edu/userExt",method:"post",data:e}),o=e=>t({url:"/edu/userExt",method:"put",data:e}),a=e=>t({url:"/edu/userExt/"+e,method:"delete"});export{d as a,a as d,u as g,s as l,o as u};

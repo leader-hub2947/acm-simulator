@@ -1,0 +1,1 @@
+import{_ as o}from"./index.vue_vue_type_script_setup_true_lang-BJ9o97Zj.js";import{d as r,r as t,c,o as l,p,W as i,e as m}from"./index-D14RjFB0.js";const x=r({__name:"index",setup(_){const e=t("/admin/applications");return(f,n)=>{const s=o;return l(),c("div",null,[p(s,{src:m(e),"onUpdate:src":n[0]||(n[0]=a=>i(e)?e.value=a:null)},null,8,["src"])])}}});export{x as default};
