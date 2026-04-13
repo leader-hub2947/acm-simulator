@@ -67,17 +67,6 @@ function addIframe() {
 .fixed-header + .app-main {
   padding-top: var(--custom-header-height, 60px);
 }
-
-.hasTagsView {
-  .app-main {
-    /* 94 = navbar(60) + tags-view(34) */
-    min-height: calc(100vh - calc(var(--custom-header-height, 60px) + 34px));
-  }
-
-  .fixed-header + .app-main {
-    padding-top: calc(var(--custom-header-height, 60px) + 34px);
-  }
-}
 </style>
 <style lang="scss">
 // fix css style bug in open el-dialog
